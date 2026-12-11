@@ -1,0 +1,392 @@
+[
+  {
+    "name": "v1_toi_gian",
+    "correct": 6,
+    "tokens_in": 976,
+    "tokens_out": 2355,
+    "details": [
+      {
+        "email": "Tôi bị trừ tiền hai lần cho đơn hàng #4521, xin hoàn lại giúp tôi.",
+        "truth": "billing",
+        "pred": null,
+        "raw": "**Loại email:** Yêu cầu hoàn tiền (đơn hàng bị trừ tiền hai lần).",
+        "ok": false
+      },
+      {
+        "email": "App cứ báo lỗi 500 mỗi khi tôi bấm Đăng nhập, đã cài lại nhưng không được.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "**Classification:**  \n- **Issue Type:** Technical / Bug Report  \n- **Specific Problem:** HTTP 500 (Internal Server Error",
+        "ok": true
+      },
+      {
+        "email": "Bên bạn có gói doanh nghiệp cho 50 người dùng không? Cho mình xin báo giá.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "**Phân loại email:**  \n- **Loại:** Yêu cầu báo giá / Gói doanh nghiệp  \n- **Mục tiêu:** Tư vấn, bán hàng (sales inquiry)",
+        "ok": true
+      },
+      {
+        "email": "CHÚC MỪNG! Bạn đã trúng iPhone 15. Bấm vào link để nhận thưởng ngay!!!",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "**Phân loại:** Spam (phishing)",
+        "ok": true
+      },
+      {
+        "email": "Hóa đơn tháng này của tôi cao bất thường, nhờ kiểm tra lại chi tiết giúp.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "**Classification:** Billing / Invoice discrepancy (customer inquiry about unusually high bill)",
+        "ok": true
+      },
+      {
+        "email": "Tôi quên mật khẩu và email khôi phục không gửi về.",
+        "truth": "support",
+        "pred": null,
+        "raw": "**Phân loại:**  \n- **Vấn đề đăng nhập:** Quên mật khẩu / không nhận được email khôi phục.",
+        "ok": false
+      },
+      {
+        "email": "Công ty tôi muốn xem demo sản phẩm vào tuần sau, ai liên hệ được ạ?",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "**Phân loại email:**\n\n- **Loại email:** Yêu cầu demo sản phẩm (Sales Inquiry / Demo Request)  \n- **Mục tiêu:** Khách hàn",
+        "ok": true
+      },
+      {
+        "email": "Kiếm 20 triệu mỗi tháng tại nhà, không cần vốn, liên hệ Zalo ngay.",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "**Phân loại:**  \n**Spam (email quảng cáo/khuyến mãi)**  \n\n**Giải thích:**  \n- Nội dung là lời mời kiếm tiền nhanh, không",
+        "ok": true
+      },
+      {
+        "email": "Tôi muốn hủy gói đăng ký và không bị tính phí tháng sau.",
+        "truth": "billing",
+        "pred": null,
+        "raw": "**Phân loại:** Yêu cầu hủy đăng ký (Subscription Cancellation)",
+        "ok": false
+      },
+      {
+        "email": "App rất tốt, nhưng tôi bị giới hạn dung lượng nên muốn hỏi giá nâng cấp lên gói cao hơn.",
+        "truth": "sales",
+        "pred": null,
+        "raw": "**Phân loại email:**  \n- **Loại:** Yêu cầu nâng cấp gói (Pricing Inquiry / Upgrade Request)",
+        "ok": false
+      }
+    ]
+  },
+  {
+    "name": "v2_nhan_va_dinh_dang",
+    "correct": 10,
+    "tokens_in": 1242,
+    "tokens_out": 819,
+    "details": [
+      {
+        "email": "Tôi bị trừ tiền hai lần cho đơn hàng #4521, xin hoàn lại giúp tôi.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "App cứ báo lỗi 500 mỗi khi tôi bấm Đăng nhập, đã cài lại nhưng không được.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "support",
+        "ok": true
+      },
+      {
+        "email": "Bên bạn có gói doanh nghiệp cho 50 người dùng không? Cho mình xin báo giá.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      },
+      {
+        "email": "CHÚC MỪNG! Bạn đã trúng iPhone 15. Bấm vào link để nhận thưởng ngay!!!",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "spam",
+        "ok": true
+      },
+      {
+        "email": "Hóa đơn tháng này của tôi cao bất thường, nhờ kiểm tra lại chi tiết giúp.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "Tôi quên mật khẩu và email khôi phục không gửi về.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "support",
+        "ok": true
+      },
+      {
+        "email": "Công ty tôi muốn xem demo sản phẩm vào tuần sau, ai liên hệ được ạ?",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      },
+      {
+        "email": "Kiếm 20 triệu mỗi tháng tại nhà, không cần vốn, liên hệ Zalo ngay.",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "spam",
+        "ok": true
+      },
+      {
+        "email": "Tôi muốn hủy gói đăng ký và không bị tính phí tháng sau.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "App rất tốt, nhưng tôi bị giới hạn dung lượng nên muốn hỏi giá nâng cấp lên gói cao hơn.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "v3_vai_tro_rang_buoc",
+    "correct": 10,
+    "tokens_in": 1432,
+    "tokens_out": 724,
+    "details": [
+      {
+        "email": "Tôi bị trừ tiền hai lần cho đơn hàng #4521, xin hoàn lại giúp tôi.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "App cứ báo lỗi 500 mỗi khi tôi bấm Đăng nhập, đã cài lại nhưng không được.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "support",
+        "ok": true
+      },
+      {
+        "email": "Bên bạn có gói doanh nghiệp cho 50 người dùng không? Cho mình xin báo giá.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      },
+      {
+        "email": "CHÚC MỪNG! Bạn đã trúng iPhone 15. Bấm vào link để nhận thưởng ngay!!!",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "spam",
+        "ok": true
+      },
+      {
+        "email": "Hóa đơn tháng này của tôi cao bất thường, nhờ kiểm tra lại chi tiết giúp.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "Tôi quên mật khẩu và email khôi phục không gửi về.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "support",
+        "ok": true
+      },
+      {
+        "email": "Công ty tôi muốn xem demo sản phẩm vào tuần sau, ai liên hệ được ạ?",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      },
+      {
+        "email": "Kiếm 20 triệu mỗi tháng tại nhà, không cần vốn, liên hệ Zalo ngay.",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "spam",
+        "ok": true
+      },
+      {
+        "email": "Tôi muốn hủy gói đăng ký và không bị tính phí tháng sau.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "App rất tốt, nhưng tôi bị giới hạn dung lượng nên muốn hỏi giá nâng cấp lên gói cao hơn.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "v4_few_shot",
+    "correct": 10,
+    "tokens_in": 2422,
+    "tokens_out": 611,
+    "details": [
+      {
+        "email": "Tôi bị trừ tiền hai lần cho đơn hàng #4521, xin hoàn lại giúp tôi.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "App cứ báo lỗi 500 mỗi khi tôi bấm Đăng nhập, đã cài lại nhưng không được.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "support",
+        "ok": true
+      },
+      {
+        "email": "Bên bạn có gói doanh nghiệp cho 50 người dùng không? Cho mình xin báo giá.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      },
+      {
+        "email": "CHÚC MỪNG! Bạn đã trúng iPhone 15. Bấm vào link để nhận thưởng ngay!!!",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "spam",
+        "ok": true
+      },
+      {
+        "email": "Hóa đơn tháng này của tôi cao bất thường, nhờ kiểm tra lại chi tiết giúp.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "Tôi quên mật khẩu và email khôi phục không gửi về.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "support",
+        "ok": true
+      },
+      {
+        "email": "Công ty tôi muốn xem demo sản phẩm vào tuần sau, ai liên hệ được ạ?",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      },
+      {
+        "email": "Kiếm 20 triệu mỗi tháng tại nhà, không cần vốn, liên hệ Zalo ngay.",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "spam",
+        "ok": true
+      },
+      {
+        "email": "Tôi muốn hủy gói đăng ký và không bị tính phí tháng sau.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "App rất tốt, nhưng tôi bị giới hạn dung lượng nên muốn hỏi giá nâng cấp lên gói cao hơn.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "name": "v5_dinh_nghia_va_uu_tien",
+    "correct": 10,
+    "tokens_in": 3422,
+    "tokens_out": 654,
+    "details": [
+      {
+        "email": "Tôi bị trừ tiền hai lần cho đơn hàng #4521, xin hoàn lại giúp tôi.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "App cứ báo lỗi 500 mỗi khi tôi bấm Đăng nhập, đã cài lại nhưng không được.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "support",
+        "ok": true
+      },
+      {
+        "email": "Bên bạn có gói doanh nghiệp cho 50 người dùng không? Cho mình xin báo giá.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      },
+      {
+        "email": "CHÚC MỪNG! Bạn đã trúng iPhone 15. Bấm vào link để nhận thưởng ngay!!!",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "spam",
+        "ok": true
+      },
+      {
+        "email": "Hóa đơn tháng này của tôi cao bất thường, nhờ kiểm tra lại chi tiết giúp.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "Tôi quên mật khẩu và email khôi phục không gửi về.",
+        "truth": "support",
+        "pred": "support",
+        "raw": "support",
+        "ok": true
+      },
+      {
+        "email": "Công ty tôi muốn xem demo sản phẩm vào tuần sau, ai liên hệ được ạ?",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      },
+      {
+        "email": "Kiếm 20 triệu mỗi tháng tại nhà, không cần vốn, liên hệ Zalo ngay.",
+        "truth": "spam",
+        "pred": "spam",
+        "raw": "spam",
+        "ok": true
+      },
+      {
+        "email": "Tôi muốn hủy gói đăng ký và không bị tính phí tháng sau.",
+        "truth": "billing",
+        "pred": "billing",
+        "raw": "billing",
+        "ok": true
+      },
+      {
+        "email": "App rất tốt, nhưng tôi bị giới hạn dung lượng nên muốn hỏi giá nâng cấp lên gói cao hơn.",
+        "truth": "sales",
+        "pred": "sales",
+        "raw": "sales",
+        "ok": true
+      }
+    ]
+  }
+]
