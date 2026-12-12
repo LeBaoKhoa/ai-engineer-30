@@ -61,3 +61,29 @@ def call_llm(user, system=None, model=MODEL, temperature=1.0,
             f"${cost:.6f} | {seconds:.1f}s]"
         )
     return result
+
+def chat_llm(messages, model=MODEL, temperature=0.7, max_tokens=1000):
+    """Gọi model với danh sách messages đầy đủ. Trả về dict như call_llm."""
+    start = time.time()
+    response = client.chat.completions.create(
+        model=model,
+        messages=messages,
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
+    seconds = time.time() - start
+
+    choice = response.choices[0]
+    usage = response.usage
+    price_in, price_out = PRICES.get(model, (0.0, 0.0))
+    cost = (usage.prompt_tokens / 1_000_000) * price_in \
+         + (usage.completion_tokens / 1_000_000) * price_out
+
+    return {
+        "text": choice.message.content or "",
+        "finish_reason": choice.finish_reason,
+        "tokens_in": usage.prompt_tokens,
+        "tokens_out": usage.completion_tokens,
+        "cost": cost,
+        "seconds": seconds,
+    }
