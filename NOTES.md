@@ -237,3 +237,27 @@ Các mẫu sai:
 [v1_toi_gian] đúng=sales | đoán=None | thô='**Phân loại email:**  \n- **Loại:** Yêu cầu nâng cấp gói (Pricing Inquiry / Upgrade Request)'
     App rất tốt, nhưng tôi bị giới hạn dung lượng nên muốn hỏi giá nâng cấp lên gói cao hơn.
 (.venv) 
+
+## Ngày 4: Hội thoại nhiều lượt
+
+**Sản phẩm:** `chat_llm()` trong `llm.py`, `day4.py` (4 thí nghiệm), `chatbot.py` (CLI có lịch sử).
+
+### Dự đoán (viết trước khi chạy)
+- Thí nghiệm A, model sẽ trả lời: ...
+
+### Kết quả
+| Thí nghiệm | Kết quả |
+|---|---|
+| A. không gửi lịch sử | |
+| B. có gửi lịch sử | |
+| C. token vào qua 3 lượt | lượt 1: ... / lượt 2: ... / lượt 3: ... |
+| D. lịch sử giả | |
+
+### Bài học
+1. Model không có trí nhớ; "nhớ" là do code gửi lại lịch sử.
+2. Token vào tăng theo số lượt vì gửi lại toàn bộ lịch sử.
+3. Nội dung trong messages là thứ model tin, kể cả khi là giả.
+4. Khi lỗi hoặc đầu ra rỗng, phải giữ lịch sử nhất quán (bỏ lượt user vừa thêm).
+
+### Câu hỏi còn mở
+- Hội thoại 100 lượt thì chuyện gì xảy ra với token và giới hạn? (học ở ngày 13)
