@@ -1,0 +1,256 @@
+[
+  {
+    "text": "Đơn hàng #4521 bị trừ tiền hai lần, mỗi lần 350.000đ, hoàn lại giúp mình.",
+    "ticket": {
+      "category": "billing",
+      "priority": "medium",
+      "order_ids": [
+        "4521"
+      ],
+      "amount_vnd": 350000,
+      "summary": "Đơn hàng #4521 bị trừ tiền hai lần, mỗi lần 350.000đ, yêu cầu hoàn lại.",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "App báo lỗi 500 khi đăng nhập, mình cần gấp vì đang họp với khách.",
+    "ticket": {
+      "category": "support",
+      "priority": "high",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "App báo lỗi 500 khi đăng nhập",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Cho mình báo giá gói 50 user, ngân sách khoảng 20 triệu mỗi năm.",
+    "ticket": {
+      "category": "sales",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": 20000000,
+      "summary": "Yêu cầu báo giá gói 50 user với ngân sách 20 triệu mỗi năm.",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Chúc mừng bạn trúng iPhone! Bấm link để nhận thưởng ngay!!!",
+    "ticket": {
+      "category": "spam",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Email quảng cáo khuyến mãi iPhone, yêu cầu nhấn link",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Hóa đơn HD-2093 tháng này là 1.200.000đ, cao hơn tháng trước, kiểm tra giúp.",
+    "ticket": {
+      "category": "billing",
+      "priority": "medium",
+      "order_ids": [
+        "HD-2093"
+      ],
+      "amount_vnd": 1200000,
+      "summary": "Hóa đơn HD-2093 tháng này cao hơn tháng trước, cần kiểm tra.",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Mình quên mật khẩu, email khôi phục không gửi về.",
+    "ticket": {
+      "category": "support",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Khách quên mật khẩu và email khôi phục không được gửi đi",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Công ty mình muốn xem demo sản phẩm vào tuần sau, ai liên hệ được ạ?",
+    "ticket": {
+      "category": "sales",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Công ty muốn xem demo sản phẩm vào tuần sau",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Việc nhẹ lương cao tại nhà, không cần vốn, nhắn Zalo ngay.",
+    "ticket": {
+      "category": "spam",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Quảng cáo việc làm nhẹ lương cao tại nhà, không cần vốn",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Hủy gói đăng ký giúp mình, đơn #7788, đừng tính phí tháng sau.",
+    "ticket": {
+      "category": "billing",
+      "priority": "medium",
+      "order_ids": [
+        "7788"
+      ],
+      "amount_vnd": null,
+      "summary": "Yêu cầu hủy gói đăng ký và ngừng tính phí cho đơn 7788.",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Gói Free hết dung lượng, nâng lên gói Pro giá bao nhiêu?",
+    "ticket": {
+      "category": "sales",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Yêu cầu giá gói Pro",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Đơn #1002 chưa giao dù đã quá hẹn 5 ngày.",
+    "ticket": {
+      "category": "support",
+      "priority": "high",
+      "order_ids": [
+        "1002"
+      ],
+      "amount_vnd": null,
+      "summary": "Đơn 1002 chưa giao sau 5 ngày hẹn.",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Mình cần hoàn 2.500.000đ cho đơn ORD-556 vì hàng lỗi, rất bức xúc, sẽ khiếu nại nếu không giải quyết hôm nay.",
+    "ticket": {
+      "category": "billing",
+      "priority": "high",
+      "order_ids": [
+        "ORD-556"
+      ],
+      "amount_vnd": 2500000,
+      "summary": "Yêu cầu hoàn tiền 2.5 triệu cho đơn ORD-556 do hàng lỗi, khách rất bức xúc.",
+      "needs_human": true
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Xuất file báo cáo ra Excel bằng cách nào ạ?",
+    "ticket": {
+      "category": "support",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Cần hướng dẫn xuất file báo cáo sang Excel",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Có chiết khấu khi mua số lượng lớn không?",
+    "ticket": {
+      "category": "sales",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Khách hỏi về chiết khấu khi mua số lượng lớn",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Thẻ của mình bị từ chối khi thanh toán 890.000đ, mã đơn #3310.",
+    "ticket": {
+      "category": "billing",
+      "priority": "medium",
+      "order_ids": [
+        "3310"
+      ],
+      "amount_vnd": 890000,
+      "summary": "Thẻ bị từ chối khi thanh toán 890.000đ, mã đơn 3310.",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Vay nhanh lãi 0%, duyệt trong 5 phút, bấm vào đây.",
+    "ticket": {
+      "category": "spam",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Email quảng cáo vay nhanh lãi 0%",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Tài khoản bị khóa sau khi đổi mật khẩu, mình không làm việc được.",
+    "ticket": {
+      "category": "support",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Tài khoản bị khóa sau khi đổi mật khẩu, không thể truy cập.",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Cần xuất hóa đơn VAT cho đơn #9021 trị giá 4.800.000đ.",
+    "ticket": {
+      "category": "billing",
+      "priority": "medium",
+      "order_ids": [
+        "9021"
+      ],
+      "amount_vnd": 4800000,
+      "summary": "Yêu cầu xuất hóa đơn VAT cho đơn 9021 trị giá 4.800.000đ",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Mình muốn mua thêm 10 license, gửi báo giá giúp.",
+    "ticket": {
+      "category": "sales",
+      "priority": "medium",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Yêu cầu báo giá mua thêm 10 license",
+      "needs_human": false
+    },
+    "attempts": 1
+  },
+  {
+    "text": "Ứng dụng chạy chậm vài hôm nay, không gấp đâu.",
+    "ticket": {
+      "category": "support",
+      "priority": "low",
+      "order_ids": [],
+      "amount_vnd": null,
+      "summary": "Ứng dụng chạy chậm vài hôm nay",
+      "needs_human": false
+    },
+    "attempts": 1
+  }
+]
