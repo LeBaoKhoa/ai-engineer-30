@@ -62,14 +62,20 @@ def call_llm(user, system=None, model=MODEL, temperature=1.0,
         )
     return result
 
-def chat_llm(messages, model=MODEL, temperature=0.7, max_tokens=1000):
+def chat_llm(messages, model=MODEL, temperature=0.7, max_tokens=1000,
+             response_format=None):
     """Gọi model với danh sách messages đầy đủ. Trả về dict như call_llm."""
+    kwargs = {}
+    if response_format:
+        kwargs["response_format"] = response_format
+
     start = time.time()
     response = client.chat.completions.create(
         model=model,
         messages=messages,
         temperature=temperature,
         max_tokens=max_tokens,
+        **kwargs,
     )
     seconds = time.time() - start
 
