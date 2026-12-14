@@ -7,8 +7,8 @@
       "order_ids": [
         "4521"
       ],
-      "amount_vnd": 350000,
-      "summary": "Đơn hàng #4521 bị trừ tiền hai lần, mỗi lần 350.000đ, yêu cầu hoàn lại.",
+      "amount_vnd": 700000,
+      "summary": "Đơn hàng 4521 bị trừ tiền hai lần, mỗi lần 350.000đ, yêu cầu hoàn lại.",
       "needs_human": false
     },
     "attempts": 1
@@ -20,7 +20,7 @@
       "priority": "high",
       "order_ids": [],
       "amount_vnd": null,
-      "summary": "App báo lỗi 500 khi đăng nhập",
+      "summary": "Lỗi 500 khi đăng nhập",
       "needs_human": false
     },
     "attempts": 1
@@ -70,7 +70,7 @@
       "priority": "medium",
       "order_ids": [],
       "amount_vnd": null,
-      "summary": "Khách quên mật khẩu và email khôi phục không được gửi đi",
+      "summary": "Khôi phục mật khẩu không nhận được email",
       "needs_human": false
     },
     "attempts": 1
@@ -94,7 +94,7 @@
       "priority": "medium",
       "order_ids": [],
       "amount_vnd": null,
-      "summary": "Quảng cáo việc làm nhẹ lương cao tại nhà, không cần vốn",
+      "summary": "Quảng cáo việc làm nhẹ lương cao tại nhà, không cần vốn.",
       "needs_human": false
     },
     "attempts": 1
@@ -108,7 +108,7 @@
         "7788"
       ],
       "amount_vnd": null,
-      "summary": "Yêu cầu hủy gói đăng ký và ngừng tính phí cho đơn 7788.",
+      "summary": "Yêu cầu hủy gói đăng ký và không tính phí tháng sau cho đơn #7788.",
       "needs_human": false
     },
     "attempts": 1
@@ -120,7 +120,7 @@
       "priority": "medium",
       "order_ids": [],
       "amount_vnd": null,
-      "summary": "Yêu cầu giá gói Pro",
+      "summary": "Hỏi giá gói Pro khi gói Free hết dung lượng",
       "needs_human": false
     },
     "attempts": 1
@@ -148,7 +148,7 @@
         "ORD-556"
       ],
       "amount_vnd": 2500000,
-      "summary": "Yêu cầu hoàn tiền 2.5 triệu cho đơn ORD-556 do hàng lỗi, khách rất bức xúc.",
+      "summary": "Yêu cầu hoàn tiền 2.5 triệu cho đơn ORD-556 do hàng lỗi, khách rất bức xúc và sẽ khiếu nại nếu không giải quyết ngay.",
       "needs_human": true
     },
     "attempts": 1
@@ -186,7 +186,7 @@
         "3310"
       ],
       "amount_vnd": 890000,
-      "summary": "Thẻ bị từ chối khi thanh toán 890.000đ, mã đơn 3310.",
+      "summary": "Thẻ bị từ chối khi thanh toán 890.000đ cho đơn #3310.",
       "needs_human": false
     },
     "attempts": 1
@@ -198,7 +198,7 @@
       "priority": "medium",
       "order_ids": [],
       "amount_vnd": null,
-      "summary": "Email quảng cáo vay nhanh lãi 0%",
+      "summary": "Quảng cáo vay nhanh lãi 0%.",
       "needs_human": false
     },
     "attempts": 1
@@ -210,7 +210,7 @@
       "priority": "medium",
       "order_ids": [],
       "amount_vnd": null,
-      "summary": "Tài khoản bị khóa sau khi đổi mật khẩu, không thể truy cập.",
+      "summary": "Tài khoản bị khóa sau khi đổi mật khẩu, không thể làm việc.",
       "needs_human": false
     },
     "attempts": 1
@@ -236,7 +236,7 @@
       "priority": "medium",
       "order_ids": [],
       "amount_vnd": null,
-      "summary": "Yêu cầu báo giá mua thêm 10 license",
+      "summary": "Yêu cầu báo giá mua thêm 10 license.",
       "needs_human": false
     },
     "attempts": 1

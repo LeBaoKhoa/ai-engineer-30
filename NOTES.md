@@ -199,3 +199,62 @@ Nhận xét: 20/20 ở mọi cấu hình nghĩa là bộ mẫu quá dễ (chạm
 - [ ] Ngày 4: thử `/quit` rồi chạy lại chatbot để hỏi tên
 - [ ] Ngày 5: chạy lại `test_extract.py` (11 test), `day5_hard.py`, `day5.py` sau khi sửa; điền `failed_generation` và kết quả
 - [ ] Ghi dự đoán trước khi chạy ở các ngày sau
+
+
+---
+
+## Ngày 6: Độ bền khi gọi API
+
+**Sản phẩm:** `llm.py` bản có retry/backoff/timeout/stream (`create_with_retry`, `is_retryable`, `retry_after_seconds`, `LLMCallError`, `stream_llm`), `test_llm.py` (12 test, dùng lỗi giả), `day6.py` (thí nghiệm trên API thật).
+
+### Khái niệm
+- Lỗi tạm thời (timeout, mất kết nối, 408, 409, 429, 5xx): thử lại được. Lỗi vĩnh viễn (400, 401, 403, 404): ném ngay, không che.
+- Backoff: sau mỗi lần lỗi chờ lâu hơn (1s, 2s, 4s...), có trần `max_delay`. Jitter: cộng phần ngẫu nhiên để nhiều client không quay lại cùng lúc.
+- `Retry-After`: server bảo chờ bao lâu thì dùng nó; nếu quá dài (lớn hơn `max_delay`) thì báo lỗi ngay, không ngồi đợi.
+- Streaming chỉ thử lại được trước khi chữ đầu tiên về; sau đó phải xử lý phần đã nhận (`LLMCallError.partial`).
+- Timeout có thể đã được server xử lý và tính tiền; thử lại chỉ an toàn khi thao tác không có tác dụng phụ (quan trọng cho tool ở tuần 2).
+- Đặt `max_retries=0` cho SDK để tắt retry ngầm, wrapper của mình nắm toàn bộ hành vi.
+
+### Kết quả
+| Thí nghiệm | Kết quả |
+|---|---|
+| `test_llm.py` | 12/12 OK; backoff 0.5 → 1 → 2 → 4s; Retry-After 2s được tôn trọng; 400/401/404 không retry |
+| B. timeout 0.001s | 3 lần thử, chờ ~0.3s và ~0.5s, lỗi gốc `APITimeoutError`, ném `LLMCallError` |
+| C. model sai | `NotFoundError` 404 sau 0.3s, không có dòng retry |
+| A1. không stream, max_tokens=1500 | 2/3 lần rỗng (token ra 1500, `finish=length`, 0 chữ); 1 lần ra 726 chữ (1484 token) |
+| A2. stream, max_tokens=1500 | 3/3 lần rỗng (token ra 1500, `finish=length`) |
+| A1. không stream, max_tokens=4000 | 1/3 rỗng (4000 token, 0 chữ); 2 lần ra 710 và 837 chữ (2359 và 359 token) |
+| A2. stream, max_tokens=4000 | 2/3 rỗng (4000 token, 0 chữ); 1 lần ra 673 chữ (3228 token) |
+| 429 trên API thật | Xảy ra tự nhiên: 8 lần retry trong 7 lần gọi, chờ 2, 9, 12, 12, 21, 8, 12, 7 giây |
+
+Ở lần chạy A trước (max_tokens=1500, không stream), kết quả tương tự: 2/3 rỗng, 1 lần 359 token ra 796 chữ.
+
+### Nhận xét
+- B và C trên API thật xác nhận SDK ném đúng loại lỗi mà `is_retryable` giả định (timeout được thử lại, 404 thì không).
+- 429 là thật: thời gian chờ đều là số nguyên, và lần đầu là 2.0s (lớn hơn mức trần backoff 1.0s), nên header `Retry-After` của Groq có vẻ đã được đọc và tôn trọng (suy từ số liệu, chưa xem trực tiếp header). Nguyên nhân 429 (giới hạn nào): _điền sau_ (in `e.message` ở dòng `[retry ...]`)
+- 8/12 lần gọi trả về rỗng dù HTTP 200: model dùng hết `max_tokens` cho phần suy luận trước khi viết chữ nào. Tăng lên 4000 không hết rỗng. Cùng prompt, token ra dao động từ 359 đến 4000 trở lên.
+- Mỗi lần gọi rỗng vẫn tốn trọn số token đã dùng.
+- Không kết luận được streaming nhanh hơn hay chậm hơn: mẫu nhỏ, tỉ lệ rỗng cao, và `first_token_seconds` ban đầu đo cả thời gian chờ retry (ví dụ "24.9s" có 21s là chờ 429). Đã sửa bằng mốc `t_ok` đặt sau khi gọi thành công.
+- Chưa kiểm chứng: stream đứt giữa chừng (chưa có test nào); nguyên nhân model có lần suy luận rất dài.
+
+### Bài học
+1. Lỗi tạm thời thì thử lại với backoff + jitter; lỗi vĩnh viễn thì ném ngay, đừng che.
+2. Tôn trọng Retry-After; nếu quá dài thì báo lỗi rõ ràng.
+3. Streaming chỉ thử lại được trước chữ đầu tiên.
+4. Timeout có thể đã được xử lý phía server: chỉ thử lại thao tác không có tác dụng phụ.
+5. Test model giả chứng minh logic của mình, test API thật chứng minh giả định về SDK.
+6. Wrapper xử lý lỗi vận chuyển, không xử lý lỗi ngữ nghĩa: HTTP 200 vẫn có thể rỗng hoặc bị cắt. Luôn kiểm tra `finish_reason` và độ dài trước khi dùng kết quả.
+7. `max_tokens` với model suy luận phải đủ cho cả suy luận lẫn câu trả lời, nhưng tăng mãi không phải cách sửa; cần trần chi phí (`tries`, `token_cap`).
+8. Đo thời gian phải loại phần chờ retry nếu muốn đo độ trễ của model.
+9. So sánh hai cách chỉ công bằng khi cùng khối lượng việc và đủ số mẫu.
+
+### Lỗi đã gặp (do mình viết)
+- `fmt(None)` gây `TypeError` khi định dạng `None` bằng `:.1f` (stream không có chữ nào nên `first_token_seconds = None`).
+- Chuỗi in "không cós": hàm `fmt` trả về "không có" nên chữ `s` đứng ngay sau bị dính vào.
+- `first_token_seconds` đo từ trước `create_with_retry` nên gồm cả thời gian chờ 429.
+
+### Việc còn lại
+- [ ] In `e.message` của 429 để biết giới hạn nào (token hay request mỗi phút)
+- [ ] Viết `chat_text` (thử lại khi đầu ra rỗng, có trần `tries` và `token_cap`) và 2 test giả cho nó
+- [ ] Tra tài liệu Groq xem có tham số giảm mức suy luận của model không
+- [ ] Chạy lại `test_extract.py` (kỳ vọng 11 OK), `day5_hard.py` và `day5.py` trên `llm.py` mới (nợ từ ngày 5)
