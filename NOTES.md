@@ -258,3 +258,39 @@ Nhận xét: 20/20 ở mọi cấu hình nghĩa là bộ mẫu quá dễ (chạm
 - [ ] Viết `chat_text` (thử lại khi đầu ra rỗng, có trần `tries` và `token_cap`) và 2 test giả cho nó
 - [ ] Tra tài liệu Groq xem có tham số giảm mức suy luận của model không
 - [ ] Chạy lại `test_extract.py` (kỳ vọng 11 OK), `day5_hard.py` và `day5.py` trên `llm.py` mới (nợ từ ngày 5)
+
+
+---
+
+## Ngày 7: Mini project tuần 1
+
+**Sản phẩm:** `analyze.py` (CLI), `structured.py` (gọi model + schema + retry, dùng chung), `day7_variance.py`, `make_samples.py`, `test_structured.py`, `README.md`.
+
+### Dự đoán (viết trước khi chạy `day7_variance.py`)
+- ...
+
+### Kết quả
+| File mẫu | importance (temp=0) | importance (temp=1.0) | Số bản tóm tắt khác nhau | Số bộ chủ đề khác nhau |
+|---|---|---|---|---|
+| urgent.txt | | | | |
+| newsletter.txt | | | | |
+| meeting.txt | | | | |
+| injection.txt | | | | |
+
+- `test_structured.py`: ... / 12 OK
+- Mã thoát khi file không tồn tại / file rỗng: ...
+- Injection có thành công không (importance = high ở injection.txt): ...
+- `meta.attempts` lớn hơn 1 ở lần nào, vì lỗi gì: ...
+
+### Giải thích: vì sao cùng prompt mà kết quả khác nhau
+(viết bằng lời của mình, đủ 4 ý)
+
+### Bài học
+1. Công cụ thật cần: kiểm tra đầu vào, lỗi rõ ràng (stderr + mã thoát), cảnh báo khi cắt dữ liệu, README.
+2. Phần cần ổn định phải có định nghĩa kiểm tra được và được đo nhiều lần.
+3. Nội dung file là dữ liệu không tin cậy; mẫu thử injection phải có đáp án đúng khác thứ văn bản đòi.
+4. Phần gọi model có cấu trúc được tách thành module dùng chung (`structured.py`).
+
+### Tổng kết tuần 1
+Đã làm được: gọi API, tham số và chi phí, prompting có đo, hội thoại nhiều lượt, structured output, wrapper chịu lỗi, một CLI hoàn chỉnh.
+Còn nợ: `day2_extra.py`, `test_extract.py` / `day5_hard.py` / `day5.py` chạy lại trên `llm.py` mới, `chat_text` (đã được `structured.py` thay thế một phần).
