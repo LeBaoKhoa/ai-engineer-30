@@ -102,7 +102,7 @@ def _cost(model, tokens_in, tokens_out):
 
 def chat_llm(messages, model=MODEL, temperature=0.7, max_tokens=1000,
              response_format=None, stop=None, timeout=None, max_attempts=5,
-             base_delay=1.0, max_delay=30.0):
+             base_delay=1.0, max_delay=30.0, tools=None, tool_choice=None):
     """Gọi model với danh sách messages đầy đủ. Trả về dict kết quả."""
     kwargs = dict(model=model, messages=messages,
                   temperature=temperature, max_tokens=max_tokens)
@@ -112,6 +112,10 @@ def chat_llm(messages, model=MODEL, temperature=0.7, max_tokens=1000,
         kwargs["stop"] = stop
     if timeout:
         kwargs["timeout"] = timeout
+    if tools:
+        kwargs["tools"] = tools
+    if tool_choice:
+        kwargs["tool_choice"] = tool_choice
 
     start = time.time()
     response, retries = create_with_retry(
@@ -128,6 +132,8 @@ def chat_llm(messages, model=MODEL, temperature=0.7, max_tokens=1000,
         "cost": _cost(model, usage.prompt_tokens, usage.completion_tokens),
         "seconds": seconds,
         "retries": retries,
+        "tool_calls": list(choice.message.tool_calls or []),
+        "message": choice.message,
     }
 
 
