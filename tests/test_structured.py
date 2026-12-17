@@ -5,8 +5,8 @@ from unittest.mock import patch
 import openai
 from pydantic import BaseModel
 
-import analyze
-from structured import structured_call, StructuredError
+from aieng.cli import analyze
+from aieng.structured import structured_call, StructuredError
 
 
 class Tiny(BaseModel):
@@ -43,7 +43,7 @@ def fake(items, calls=None):
 
 
 def run(items, calls=None, **kw):
-    with patch("structured.chat_llm", fake(items, calls)):
+    with patch("aieng.structured.chat_llm", fake(items, calls)):
         return structured_call(Tiny, "sys", "user", **kw)
 
 

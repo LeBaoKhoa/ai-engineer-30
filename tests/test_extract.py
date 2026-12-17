@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from extract import extract, ExtractionError, clean_json_text, Ticket
+from aieng.extract import extract, ExtractionError, clean_json_text, Ticket
 
 GOOD = ('{"category":"billing","priority":"high","order_ids":["4521"],'
         '"amount_vnd":350000,"summary":"Bị trừ tiền hai lần","needs_human":true}')
@@ -19,28 +19,28 @@ def fake_llm(replies, seen=None):
 
 
 def test_valid_first_try():
-    with patch("extract.chat_llm", fake_llm([GOOD])):
+    with patch("aieng.extract.chat_llm", fake_llm([GOOD])):
         ticket, info = extract("x")
     assert info["attempts"] == 1 and ticket.category == "billing"
     assert ticket.order_ids == ["4521"]
 
 
 def test_retry_after_non_json():
-    with patch("extract.chat_llm", fake_llm(["đây không phải json", GOOD])):
+    with patch("aieng.extract.chat_llm", fake_llm(["đây không phải json", GOOD])):
         ticket, info = extract("x")
     assert info["attempts"] == 2 and len(info["errors"]) == 1
 
 
 def test_retry_after_wrong_enum():
     bad = GOOD.replace('"billing"', '"refund"')
-    with patch("extract.chat_llm", fake_llm([bad, GOOD])):
+    with patch("aieng.extract.chat_llm", fake_llm([bad, GOOD])):
         ticket, info = extract("x")
     assert info["attempts"] == 2 and ticket.category == "billing"
 
 
 def test_retry_after_order_ids_as_string():
     bad = GOOD.replace('["4521"]', '"4521"')  # chuỗi thay vì danh sách
-    with patch("extract.chat_llm", fake_llm([bad, GOOD])):
+    with patch("aieng.extract.chat_llm", fake_llm([bad, GOOD])):
         ticket, info = extract("x")
     assert info["attempts"] == 2 and ticket.order_ids == ["4521"]
 
@@ -48,13 +48,13 @@ def test_retry_after_order_ids_as_string():
 def test_unclear_is_valid_category():
     unclear = ('{"category":"unclear","priority":"low","order_ids":[],'
                '"amount_vnd":null,"summary":"Tin nhắn quá ngắn","needs_human":false}')
-    with patch("extract.chat_llm", fake_llm([unclear])):
+    with patch("aieng.extract.chat_llm", fake_llm([unclear])):
         ticket, info = extract("ok")
     assert info["attempts"] == 1 and ticket.category == "unclear"
 
 
 def test_retry_after_empty_output():
-    with patch("extract.chat_llm", fake_llm(["", GOOD])):
+    with patch("aieng.extract.chat_llm", fake_llm(["", GOOD])):
         ticket, info = extract("x")
     assert info["attempts"] == 2
 
@@ -66,7 +66,7 @@ def test_fenced_json_is_accepted():
 
 
 def test_gives_up_after_max_retries():
-    with patch("extract.chat_llm", fake_llm(["xấu", "xấu", "xấu"])):
+    with patch("aieng.extract.chat_llm", fake_llm(["xấu", "xấu", "xấu"])):
         try:
             extract("x", max_retries=2)
             assert False, "đáng lẽ phải ném ExtractionError"
@@ -76,7 +76,7 @@ def test_gives_up_after_max_retries():
 
 def test_error_is_sent_back_to_model():
     seen = []
-    with patch("extract.chat_llm", fake_llm(["xấu", GOOD], seen)):
+    with patch("aieng.extract.chat_llm", fake_llm(["xấu", GOOD], seen)):
         extract("x")
     assert "không hợp lệ" in seen[1][-1]  # lượt retry có kèm thông báo lỗi
 

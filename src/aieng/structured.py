@@ -4,7 +4,7 @@ import re
 import openai
 from pydantic import BaseModel
 
-from llm import chat_llm
+from aieng.llm import chat_llm
 
 
 class StructuredError(Exception):

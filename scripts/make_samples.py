@@ -26,7 +26,7 @@ SAMPLES = {
     ),
 }
 
-Path("samples").mkdir(exist_ok=True)
+Path("data/samples").mkdir(exist_ok=True)
 for name, content in SAMPLES.items():
-    Path("samples", name).write_text(content, encoding="utf-8")
+    Path("data/samples", name).write_text(content, encoding="utf-8")
     print("đã tạo samples/" + name)

@@ -4,7 +4,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from llm import chat_llm
+from aieng.llm import chat_llm
 
 
 class Ticket(BaseModel):

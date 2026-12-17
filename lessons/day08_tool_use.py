@@ -1,5 +1,5 @@
-from llm import chat_llm
-from tools import TOOLS, run_tool, assistant_message
+from aieng.llm import chat_llm
+from aieng.tools import TOOLS, run_tool, assistant_message
 
 SEP = "\n" + "=" * 60 + "\n"
 SYSTEM = ("Bạn là trợ lý trả lời bằng tiếng Việt. Chỉ dùng tool khi cần thông tin "

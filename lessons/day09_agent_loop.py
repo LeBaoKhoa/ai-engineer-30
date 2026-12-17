@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
 
-from agent import run_agent
+from aieng.agent import run_agent
 
 SEP = "\n" + "=" * 60 + "\n"
-Path("traces").mkdir(exist_ok=True)
+Path("outputs/traces").mkdir(parents=True, exist_ok=True)
 
 
 def show(title, question, save_as=None, **kw):
@@ -13,9 +13,9 @@ def show(title, question, save_as=None, **kw):
     res = run_agent(question, **kw)
     print("TRẢ LỜI:", res["answer"] or "(rỗng)")
     if save_as:
-        Path("traces", save_as).write_text(
+        Path("outputs/traces", save_as).write_text(
             json.dumps(res["trace"], ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"(đã ghi traces/{save_as})")
+        print(f"(đã ghi outputs/traces/{save_as})")
     return res
 
 

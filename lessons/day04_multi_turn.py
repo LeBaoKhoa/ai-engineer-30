@@ -1,4 +1,4 @@
-from llm import chat_llm
+from aieng.llm import chat_llm
 
 SEP = "\n" + "=" * 60 + "\n"
 

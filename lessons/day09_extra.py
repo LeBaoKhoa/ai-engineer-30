@@ -1,4 +1,4 @@
-from agent import run_agent
+from aieng.agent import run_agent
 
 # 1. Ép model gọi tool với sản phẩm không có, để thấy nhánh LỖI chạy trong vòng lặp
 print("=" * 60)

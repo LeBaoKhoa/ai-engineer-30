@@ -2,13 +2,13 @@ import argparse
 import collections
 from pathlib import Path
 
-from analyze import analyze_text, read_text
-from llm import LLMCallError
-from structured import StructuredError
+from aieng.cli.analyze import analyze_text, read_text
+from aieng.llm import LLMCallError
+from aieng.structured import StructuredError
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--runs", type=int, default=4)
-parser.add_argument("--dir", default="samples")
+parser.add_argument("--dir", default="data/samples")
 args = parser.parse_args()
 
 for path in sorted(Path(args.dir).glob("*.txt")):

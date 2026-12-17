@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import openai
 
-import llm
+from aieng import llm
 
 
 class FakeResp:
@@ -23,7 +23,7 @@ def make_err(cls, message="lỗi giả", status=None, headers=None):
 
 
 def ok_response():
-    msg = SimpleNamespace(content="xin chào")
+    msg = SimpleNamespace(content="xin chào", tool_calls=None)
     choice = SimpleNamespace(message=msg, finish_reason="stop")
     usage = SimpleNamespace(prompt_tokens=5, completion_tokens=7)
     return SimpleNamespace(choices=[choice], usage=usage)
@@ -41,9 +41,9 @@ def run(side_effect, **kw):
             raise item
         return item
 
-    with patch("llm._raw_create", fake_create), \
-         patch("llm.time.sleep", lambda s: sleeps.append(s)), \
-         patch("llm.random.uniform", lambda a, b: 0):
+    with patch("aieng.llm._raw_create", fake_create), \
+         patch("aieng.llm.time.sleep", lambda s: sleeps.append(s)), \
+         patch("aieng.llm.random.uniform", lambda a, b: 0):
         try:
             res = llm.create_with_retry(model="m", messages=[], **kw)
         except Exception as e:
@@ -128,7 +128,7 @@ def test_chat_llm_reports_retries():
             raise item
         return item
 
-    with patch("llm._raw_create", fake_create), patch("llm.time.sleep", lambda s: None):
+    with patch("aieng.llm._raw_create", fake_create), patch("aieng.llm.time.sleep", lambda s: None):
         r = llm.chat_llm([{"role": "user", "content": "hi"}])
     assert r["text"] == "xin chào" and r["retries"] == 1
 

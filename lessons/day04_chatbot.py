@@ -1,4 +1,4 @@
-from llm import chat_llm
+from aieng.llm import chat_llm
 
 SYSTEM = "Bạn là trợ lý hữu ích, trả lời ngắn gọn bằng tiếng Việt."
 

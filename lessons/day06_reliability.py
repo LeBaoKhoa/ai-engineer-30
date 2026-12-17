@@ -3,8 +3,8 @@ import time
 
 import openai
 
-import llm
-from llm import chat_llm, stream_llm, LLMCallError
+from aieng import llm
+from aieng.llm import chat_llm, stream_llm, LLMCallError
 
 SEP = "\n" + "=" * 60 + "\n"
 PROMPT = [{"role": "user",

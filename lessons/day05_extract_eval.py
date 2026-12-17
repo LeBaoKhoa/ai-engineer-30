@@ -2,7 +2,7 @@ import argparse
 import json
 import time
 
-from extract import extract, ExtractionError
+from aieng.extract import extract, ExtractionError
 
 # (email, category đúng, order_id đúng hoặc None, amount_vnd đúng hoặc None)
 SAMPLES = [
@@ -91,5 +91,5 @@ print(f"Đúng order_ids      : {stats['oid']}/{n}")
 print(f"Đúng amount_vnd     : {stats['amt']}/{n}")
 print(f"Token (các mẫu thành công): vào={stats['tok_in']} ra={stats['tok_out']}")
 
-with open("results_day5.json", "w", encoding="utf-8") as f:
+with open("outputs/results_day5.json", "w", encoding="utf-8") as f:
     json.dump(rows, f, ensure_ascii=False, indent=2)

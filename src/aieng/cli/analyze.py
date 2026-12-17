@@ -8,8 +8,8 @@ from typing import Literal
 import openai
 from pydantic import BaseModel, Field
 
-from llm import MODEL, LLMCallError
-from structured import structured_call, StructuredError
+from aieng.llm import MODEL, LLMCallError
+from aieng.structured import structured_call, StructuredError
 
 
 class Analysis(BaseModel):

@@ -1,6 +1,6 @@
 import json
 import time
-from llm import call_llm
+from aieng.llm import call_llm
 
 LABELS = ["billing", "support", "sales", "spam"]
 
@@ -125,5 +125,5 @@ for r in results:
             print(f"[{r['name']}] đúng={d['truth']} | đoán={d['pred']} | "
                   f"thô={d['raw']!r}\n    {d['email']}")
 
-with open("results_day3.json", "w", encoding="utf-8") as f:
+with open("outputs/results_day3.json", "w", encoding="utf-8") as f:
     json.dump(results, f, ensure_ascii=False, indent=2)

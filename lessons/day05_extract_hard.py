@@ -1,5 +1,5 @@
 import time
-from extract import extract, ExtractionError
+from aieng.extract import extract, ExtractionError
 
 HARD = [
     ("Mình cần hoàn một triệu rưỡi cho đơn #5001.",

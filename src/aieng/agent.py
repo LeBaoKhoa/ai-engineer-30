@@ -1,7 +1,7 @@
 import time
 
-from llm import chat_llm
-from tools import TOOLS, run_tool, assistant_message
+from aieng.llm import chat_llm
+from aieng.tools import TOOLS, run_tool, assistant_message
 
 DEFAULT_SYSTEM = ("Bạn là trợ lý trả lời bằng tiếng Việt. Dùng tool khi cần dữ liệu "
                   "hoặc phép tính chính xác. Khi đã đủ thông tin thì trả lời người "

@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from unittest.mock import patch
 
-import agent
+from aieng import agent
 
 
 def tc(id_, name, args):
@@ -25,7 +25,7 @@ def run(items, question="q", **kw):
         state["i"] += 1
         return item
 
-    with patch("agent.chat_llm", fake_chat):
+    with patch("aieng.agent.chat_llm", fake_chat):
         result = agent.run_agent(question, log=lambda s: None, **kw)
     return result, seen
 

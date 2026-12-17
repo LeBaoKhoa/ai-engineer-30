@@ -1,4 +1,4 @@
-from llm import call_llm
+from aieng.llm import call_llm
 
 SEP = "\n" + "=" * 60 + "\n"
 
