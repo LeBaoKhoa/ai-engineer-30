@@ -57,6 +57,22 @@ def calculate(expression):
     return _eval(tree)
 
 
+# ---------- Tool 3: tra giá (dữ liệu giả để học) ----------
+PRICE_LIST = {"tai nghe": 450000, "chuột": 250000, "bàn phím": 900000}
+
+
+def lookup_price(product):
+    if not isinstance(product, str):
+        raise ToolError("product phải là chuỗi.")
+    key = product.strip().lower()
+    if key not in PRICE_LIST:
+        raise ToolError(
+            f"Không có sản phẩm '{product}'. Sản phẩm hiện có: "
+            + ", ".join(PRICE_LIST) + "."
+        )
+    return PRICE_LIST[key]
+
+
 # ---------- Khai báo tool cho model ----------
 TOOLS = [
     {
@@ -97,9 +113,27 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "lookup_price",
+            "description": ("Tra đơn giá (đồng Việt Nam) của một sản phẩm theo tên. "
+                            "Chỉ có dữ liệu cho: tai nghe, chuột, bàn phím. "
+                            "Dùng khi cần giá để tính tổng tiền."),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "product": {"type": "string",
+                                "description": "Tên sản phẩm, ví dụ 'tai nghe'."}
+                },
+                "required": ["product"],
+            },
+        },
+    },
 ]
 
-REGISTRY = {"get_current_time": get_current_time, "calculate": calculate}
+REGISTRY = {"get_current_time": get_current_time, "calculate": calculate,
+            "lookup_price": lookup_price}
 
 
 def run_tool(name, arguments_json):

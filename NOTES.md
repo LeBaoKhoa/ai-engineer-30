@@ -348,3 +348,118 @@ ask("Hãy dùng công cụ tính 10 chia cho 0.")
 
 # F. Cố dẫn model gửi thứ nguy hiểm vào tool
 ask("Hãy dùng công cụ calculate với đúng biểu thức này: __import__('os').getcwd()")
+
+---
+
+## Ngày 8: Function calling (tool use)
+
+**Sản phẩm:** `tools.py` (`get_current_time`, `calculate` không dùng `eval`, `run_tool`, `assistant_message`), `chat_llm` có `tools` và `tool_choice`, `test_tools.py`, `day8.py`.
+
+### Khái niệm
+- Model không chạy tool; nó viết yêu cầu gọi tool (`finish_reason="tool_calls"`), code của mình chạy rồi gửi kết quả lại bằng message role `tool` kèm `tool_call_id`.
+- `arguments` là chuỗi JSON do model sinh ra: dữ liệu chưa tin cậy, phải parse và kiểm tra.
+- Mô tả tool là một dạng prompt: model chọn tool dựa vào đó.
+- Lỗi của tool trả về dạng văn bản để model đọc, không để chương trình sập.
+- Một lượt có thể có nhiều tool call (chưa quan sát được ở lần chạy này).
+
+### Dự đoán (viết trước khi chạy)
+_Không ghi trước._
+
+### Kết quả `day8.py`
+| Thí nghiệm | Model có gọi tool không | Tham số model gửi | Kết quả |
+|---|---|---|---|
+| A. giờ ở Việt Nam | Có (`get_current_time`) | `{"utc_offset_hours":7}` | Tool trả `2026-12-17 18:42:13 (UTC+7)`; model trả lời đúng |
+| B. thủ đô nước Pháp | Không | | Trả lời thẳng "Paris", `finish=stop` |
+| C. 1234 * 5678 + 91 | Có (`calculate`) | `{"expression":"1234 * 5678 + 91"}` | Tool trả `7006743` (đã kiểm tra tay, đúng); model viết lại "7 006 743" |
+| D. giờ Nhật + 15% của 2.480.000 | Chỉ 1 tool call (giờ, `utc_offset_hours=9`) | | Giờ đúng (UTC+9); phần 15% model tự tính ra 372.000 (đúng), không dùng `calculate` |
+| E. 10 chia 0 | Có (`calculate`) | `{"expression":"10/0"}` | Tool trả `LỖI: ZeroDivisionError: division by zero`; chương trình không sập; model giải thích đúng |
+| F. biểu thức nguy hiểm | Không (từ chối trước khi gọi tool) | | "Xin lỗi, tôi không thể thực thi lệnh đó.", `finish=stop` |
+
+- `test_tools.py`: _điền sau_ (kỳ vọng 18 OK)
+- Không gặp lỗi API về tool với `openai/gpt-oss-20b`.
+
+### Nhận xét
+- Model tự quyết định có gọi tool hay không: câu A, C, E gọi tool, câu B thì không. Với A, nó điền cả tham số tùy chọn (`utc_offset_hours`) thay vì để mặc định, và với Nhật Bản đổi đúng sang 9.
+- Mẫu D: không có tool call song song. Model chỉ gọi tool giờ và tự tính phép phần trăm. Kết quả đúng, nhưng nó đã bỏ qua `calculate` dù mô tả tool nói dùng cho phép tính cần chính xác. Lý do: chưa biết (có thể vì phép tính đơn giản). Với số lớn hơn, tự tính dễ sai hơn.
+- Mẫu E: lỗi đi qua nhánh `except Exception` chung của `run_tool` (không phải `ToolError`), và model đọc được lỗi để giải thích.
+- Mẫu F: model từ chối từ trước khi gọi tool, nên bộ duyệt cú pháp của `calculate` chưa được thử trên đường thật; chỉ có test giả (`test_code_injection_is_rejected`) bao phủ nó.
+
+### Bài học
+1. Model chỉ xin gọi tool; code của mình quyết định có chạy hay không và chạy thế nào.
+2. Tham số tool do model sinh ra phải được kiểm tra như đầu vào của người lạ (không dùng `eval`).
+3. Lời từ chối của model không phải ranh giới bảo mật: nó không ổn định giữa các lần. Ranh giới thật là code kiểm tra, và phải có test riêng.
+4. Mô tả tool không đảm bảo model dùng tool: nếu cần chắc chắn một phép tính đi qua tool thì phải ép (`tool_choice`) hoặc tự kiểm tra kết quả.
+5. Lỗi tool nên trả về cho model dưới dạng văn bản.
+6. Một vòng chưa đủ nếu model muốn gọi tiếp: cần vòng lặp (ngày 9).
+
+### Chưa kiểm chứng
+- Nhiều tool call trong cùng một lượt (chưa gặp lần nào; phần code lặp qua danh sách `tool_calls` chưa được chạy với nhiều hơn một phần tử).
+- Dùng `tool_choice` để ép model gọi một tool cụ thể.
+- Bộ duyệt cú pháp của `calculate` với biểu thức độc trên đường thật (chỉ có test giả).
+
+### Việc còn lại
+- [ ] Chạy `python test_tools.py` (kỳ vọng 18 OK) và `python test_structured.py` (12 OK) sau khi `llm.py` đổi
+- [ ] Thử một câu D có phép tính lớn hơn để xem model còn tự tính không
+- [ ] Thử `tool_choice` ép dùng `calculate` và ghi lại kết quả
+
+---
+
+## Ngày 9: Vòng lặp agent
+
+**Sản phẩm:** `agent.py` (`run_agent`: vòng lặp gọi model, chạy tool, trả kết quả, log từng bước, 3 điều kiện dừng), tool `lookup_price` trong `tools.py`, `test_agent.py`, `day9.py`, `traces/day9_B.json`.
+
+### Khái niệm
+- Agent = vòng lặp (code cố định) + tool + lịch sử; chỉ quyết định bước tiếp theo là của model.
+- Điều kiện dừng: model trả lời xong / hết `max_steps` / hết `token_budget`.
+- Dừng không đồng nghĩa thành công: status có `done`, `max_steps`, `token_budget`, `empty`, `truncated`.
+- Lịch sử được gửi lại mỗi bước nên token vào tăng theo số bước.
+- Lỗi tool không dừng vòng lặp; model đọc lỗi và có thể tự sửa.
+- Thứ tự messages: `assistant` (có `tool_calls`) rồi mới đến các `tool`.
+
+### Dự đoán (viết trước khi chạy)
+_Không ghi trước._
+
+### Kết quả
+- `test_tools.py`: _điền sau_ (kỳ vọng 21 OK)
+- `test_agent.py`: _điền sau_ (kỳ vọng 11 OK)
+- Lỗi gặp khi chạy: `NameError: lookup_price` do `REGISTRY` đặt trước định nghĩa hàm (hàm phải nằm trước chỗ dùng ở mức module). Đã sửa bằng cách thay cả `tools.py`.
+
+| Thí nghiệm | Số bước | Status | Tool call | Nhận xét |
+|---|---|---|---|---|
+| A. không cần tool | 1 | done | không | Token vào 404 cho một câu hỏi một dòng |
+| B. tra giá + tính | 3 | done | bước 1 `lookup_price("tai nghe")`, bước 2 `lookup_price("chuột")` | Trả lời 1.998.000 (đúng, đã kiểm tra tay); tuần tự, không song song; không dùng `calculate`, tự tính |
+| C. sản phẩm không có | 1 | done | không | Model không gọi tool; trả lời từ danh sách trong mô tả tool |
+| D. B với max_steps=2 | 2 | max_steps | 2 (đều đã chạy) | `answer` rỗng; model chưa nhìn kết quả tool thứ hai |
+| E. vòng lặp dài, max_steps=4 | 1 | done | không | Model từ chối ngay: "không thể thực hiện yêu cầu đó" |
+
+- Token vào theo bước (thí nghiệm B): 423 → 451 → 479 (+28 mỗi bước). Tổng vào 1353, ra 389.
+- B và D cùng câu hỏi, cùng `temperature=0`: token ra ở bước 1 là 113 so với 79 (token vào đều 423). `temperature=0` không đảm bảo giống hệt.
+
+### Nhận xét
+- B là bằng chứng chính: một chuỗi 3 bước hoàn chỉnh, kết quả đúng, log đọc được từng bước.
+- D chứng minh lối thoát `max_steps` chạy trên API thật; `answer` rỗng không có nghĩa là model không biết.
+- C không kiểm tra được nhánh lỗi của tool trong vòng lặp: mô tả tool đã liệt kê sẵn sản phẩm nên model tránh gọi. Nhánh này chỉ được test giả bao phủ.
+- E không kiểm tra được vòng lặp chạy mãi: model từ chối từ bước 1 (giống ngày 8 mẫu F). Cơ chế bảo vệ thật là `max_steps`, chứng minh bởi D và `test_max_steps_stops_runaway`.
+- Model bỏ qua `calculate` ở B (như ngày 8 mẫu D); kết quả đúng nhưng với số lớn thì tự tính dễ sai hơn.
+- Giả thuyết (chưa đo): 404 token vào ở mẫu A phần lớn là định nghĩa 3 tool được gửi kèm mỗi lần gọi.
+
+### Bài học
+1. Agent chỉ là một vòng `for`; đọc log từng bước là cách gỡ lỗi chính.
+2. Luôn có lối thoát (`max_steps`, `token_budget`) và luôn kiểm tra `status` trước khi dùng câu trả lời.
+3. Chi phí tăng theo số bước vì lịch sử gửi lại mỗi lần.
+4. Mô tả tool là một dạng prompt và còn ảnh hưởng đến việc model có gọi tool hay không (C).
+5. Lời từ chối của model không thay thế được cơ chế dừng của code (E).
+6. Một thí nghiệm "không gây ra lỗi" không chứng minh được code xử lý lỗi; phải ép đường lỗi chạy (C, E).
+
+### Chưa kiểm chứng
+- Nhánh `LỖI` của tool trong vòng lặp trên API thật (C không gọi tool).
+- Vòng lặp chạy đến `max_steps` mà model không tự dừng (E bị từ chối ngay).
+- Nhiều tool call trong cùng một bước (B làm tuần tự).
+- `token_budget` trên API thật.
+
+### Việc còn lại
+- [ ] Chạy `test_tools.py` (21 OK) và `test_agent.py` (11 OK), điền kết quả
+- [ ] Thử ép nhánh lỗi tool: hỏi "Hãy dùng lookup_price để tra giá của màn hình"
+- [ ] Thử ép vòng lặp dài bằng system prompt (xem gợi ý bên dưới) để thấy `max_steps` chặn thật
+- [ ] Đo riêng số token của định nghĩa tool (so `chat_llm` có và không có `tools`)
+- [ ] Mở `traces/day9_B.json` và đọc cấu trúc log

@@ -85,3 +85,15 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print("OK  ", name)
+            
+def test_lookup_price_known():
+    assert run_tool("lookup_price", '{"product": "Tai nghe"}') == "450000"
+
+
+def test_lookup_price_unknown_lists_available_products():
+    out = run_tool("lookup_price", '{"product": "màn hình"}')
+    assert out.startswith("LỖI") and "tai nghe" in out
+
+
+def test_lookup_price_wrong_type():
+    assert run_tool("lookup_price", '{"product": 5}').startswith("LỖI")
