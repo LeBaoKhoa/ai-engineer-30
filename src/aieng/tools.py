@@ -136,9 +136,9 @@ REGISTRY = {"get_current_time": get_current_time, "calculate": calculate,
             "lookup_price": lookup_price}
 
 
-def run_tool(name, arguments_json):
+def run_tool(name, arguments_json, registry=None):
     """Chạy tool theo yêu cầu của model. Luôn trả về chuỗi; lỗi trả về dạng 'LỖI: ...'."""
-    fn = REGISTRY.get(name)
+    fn = (registry if registry is not None else REGISTRY).get(name)
     if fn is None:
         return f"LỖI: không có tool tên '{name}'."
     try:

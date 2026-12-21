@@ -14,7 +14,8 @@ def _short(text, n=120):
 
 
 def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
-              max_tokens=2000, token_budget=30000, temperature=0, log=print):
+              max_tokens=2000, token_budget=30000, temperature=0, log=print,
+              registry=None):
     messages = [{"role": "system", "content": system},
                 {"role": "user", "content": question}]
     trace, total_in, total_out = [], 0, 0
@@ -48,7 +49,7 @@ def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
         messages.append(assistant_message(r))
         for tc in r["tool_calls"]:
             t0 = time.time()
-            result = run_tool(tc.function.name, tc.function.arguments)
+            result = run_tool(tc.function.name, tc.function.arguments, registry)
             entry["tool_calls"].append({
                 "name": tc.function.name, "arguments": tc.function.arguments,
                 "result": result, "error": result.startswith("LỖI"),

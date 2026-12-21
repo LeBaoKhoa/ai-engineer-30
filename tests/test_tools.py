@@ -97,3 +97,7 @@ def test_lookup_price_unknown_lists_available_products():
 
 def test_lookup_price_wrong_type():
     assert run_tool("lookup_price", '{"product": 5}').startswith("LỖI")
+
+def test_run_tool_custom_registry():
+    assert run_tool("ping", "{}", {"ping": lambda: "pong"}) == "pong"
+    assert run_tool("calculate", '{"expression":"1+1"}', {}).startswith("LỖI")

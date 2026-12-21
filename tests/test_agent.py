@@ -107,6 +107,11 @@ def test_trace_has_one_entry_per_step():
     assert res["trace"][0]["tool_calls"][0]["name"] == "calculate"
     assert res["tokens_in"] == 20 and res["tokens_out"] == 20
 
+def test_custom_registry_is_used():
+    calls = [tc("c1", "ping", "{}")]
+    res, seen = run([resp(tool_calls=calls, finish="tool_calls"), resp("xong")],
+                    registry={"ping": lambda: "pong"})
+    assert seen[1][-1]["content"] == "pong"
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
