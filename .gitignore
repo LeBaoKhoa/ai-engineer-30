@@ -1,5 +1,10 @@
 .venv/
 .env
 __pycache__/
-traces/
-results_day*.json
+*.pyc
+*.egg-info/
+.pytest_cache/
+outputs/*
+!outputs/.gitkeep
+workspace/*
+!workspace/.gitkeep
