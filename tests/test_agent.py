@@ -64,7 +64,8 @@ def test_multiple_tool_calls_in_one_step():
 
 def test_max_steps_stops_runaway():
     calls = [tc("c", "get_current_time", "{}")]
-    res, seen = run([resp(tool_calls=calls, finish="tool_calls")], max_steps=3)
+    res, seen = run([resp(tool_calls=calls, finish="tool_calls")],
+                    max_steps=3, max_repeats=99)
     assert res["status"] == "max_steps" and res["steps"] == 3 and len(seen) == 3
 
 

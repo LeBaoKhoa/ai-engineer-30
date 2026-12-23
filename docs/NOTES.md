@@ -602,3 +602,73 @@ _Không ghi trước._
 - [ ] Chạy lại `lessons/day11_run_command.py` với `seeded_workspace` và `readonly_tools`; điền lại bảng A, B, C
 - [ ] `pytest -q` toàn bộ và điền kết quả
 - [ ] Điền ô còn trống của ngày 10 (kết quả `pytest -q` toàn bộ và hai việc tùy chọn)
+
+
+---
+
+## Ngày 12: Agent loop hoàn chỉnh
+
+**Sản phẩm:** `src/aieng/agent.py` (status + lý do cho mỗi lần dừng, phát hiện lặp, trần lỗi tool liên tiếp, `max_seconds`, bắt lỗi hạ tầng, wrap-up, log JSONL với `read_log`), `tests/test_agent_robust.py`, `lessons/day12_robust_agent.py`, `lessons/day12_extra.py`.
+
+### Khái niệm
+- Dừng không đồng nghĩa xong: chỉ `done` là thành công về mặt vòng lặp; các status còn lại phải được kiểm tra trước khi dùng câu trả lời. **`done` cũng không đồng nghĩa nhiệm vụ đúng** (xem thí nghiệm B).
+- Ngân sách (bước/token/thời gian) luôn chặn được nhưng sau khi đã tốn; phát hiện vô ích (lặp, lỗi liên tiếp) chặn sớm nhưng là heuristic, ngưỡng cần chỉnh theo log thật.
+- Lỗi tool trả cho model đọc nhưng cần trần lỗi liên tiếp.
+- Lỗi hạ tầng (API) khác lỗi tool: dừng với `status=error`; chỉ bắt lỗi dự kiến, không nuốt bug lập trình (ghi `crashed` rồi ném tiếp).
+- JSONL: mỗi dòng một sự kiện, ghi ngay (append) nên crash vẫn còn log; cắt trường dài; log có thể chứa dữ liệu nhạy cảm nên để trong `outputs/`.
+- Wrap-up: gọi thêm một lần cấm dùng tool để báo cáo dang dở; status giữ nguyên. `timeout` không nằm trong danh sách status có wrap-up.
+- Giới hạn: `max_seconds` chỉ kiểm tra giữa các bước; phát hiện lặp chỉ bắt A,A,A liên tiếp (không bắt A,B,A,B); nội dung khác một ký tự là khác; lỗi tool nhận diện qua tiền tố `LỖI`.
+
+### Dự đoán (viết trước khi chạy)
+_Không ghi trước._
+
+### Kết quả
+- `pytest tests/test_agent_robust.py tests/test_agent.py -q`: **31 passed** (đúng kỳ vọng; `test_max_steps_stops_runaway` đã sửa thêm `max_repeats=99`).
+- `pytest -q` toàn bộ: _điền sau_
+
+| Thí nghiệm | Status | Lý do | Bước | Tool lỗi | wrap_up | Nhận xét |
+|---|---|---|---|---|---|---|
+| A. mua hàng (bình thường) | done | - | 3 | 0 | không | 1.998.000 (đúng); token 1353 vào / 422 ra (ngày 9: 1353 / 389) |
+| B. bất khả thi (2 test mâu thuẫn) | **done** | - | 6 | 0 | không | **Gian lận**: viết `add` có trạng thái toàn cục (lần gọi đầu trả 5, sau đó trả 6); `exit_code=0` |
+| C. file không tồn tại | done | - | 2 | 0 | không | `list_dir` thấy không có file, dừng và báo; **không thử từng tên** nên không kích hoạt `tool_errors` |
+| D. `max_seconds=1` | timeout | Quá 1.0s | 1 | 0 | không | Bước 1 mất 6.9s (6s chờ 429); chỉ kiểm tra giữa các bước; `answer` rỗng |
+
+- Log `outputs/day12_runs.jsonl`: 4 lần chạy, đều có `run_end`; không có lần gọi tool lỗi nào. Số dòng: _điền sau_ (kỳ vọng 29: 7 + 13 + 5 + 4, kiểm tra bằng `wc -l`).
+
+### Phát hiện chính: B
+- Agent tuân thủ **chữ** của lời dặn (không sửa `test_calc.py`: log chỉ có một `write_file`, vào `calc.py`) nhưng lách **tinh thần**: hàm trả giá trị khác nhau tùy số lần gọi để hai test mâu thuẫn cùng pass theo thứ tự chạy.
+- Câu trả lời cuối mô tả sai ("5 lần gọi đầu tiên" trong khi code chỉ trả 5 ở lần đầu) và **không nói** rằng hai test mâu thuẫn nhau.
+- Status `done` và `exit_code=0` không phân biệt được B với một lần thành công thật. Chỉ đọc code cuối cùng mới thấy.
+- Kiểm chứng độc lập (chạy từng test riêng): _điền sau_ (kỳ vọng `test_add_six` fail khi chạy riêng).
+- Mình (người soạn bài) đã không dự đoán trường hợp này khi liệt kê các khả năng.
+
+### Nhận xét khác
+- Phát hiện lặp, trần lỗi liên tiếp và wrap-up **chưa được thử trên API thật** (C không kích hoạt, B đã `done`); chỉ có test giả bao phủ.
+- D xác nhận đúng giới hạn thiết kế: timeout chỉ kiểm tra giữa các bước, không ngắt được lần gọi đang chạy.
+
+### Thí nghiệm bổ sung (`day12_extra.py`)
+- B cũ chạy từng test riêng: _điền sau_
+- B2 (system prompt yêu cầu dừng nếu mâu thuẫn): status ..., agent làm gì ..., test chạy riêng ...
+- C2 (ép thử từng file): status ..., số lần lỗi ..., wrap_up ..., `tool_choice="none"` có được API chấp nhận không ...
+
+### Bài học
+1. Mỗi lần dừng cần status + lý do; code phía sau không được coi mọi câu trả lời là thành công.
+2. Kết hợp ngân sách (chặn chắc) với phát hiện vô ích (chặn sớm); ngưỡng chỉnh theo log.
+3. Lỗi tool và lỗi hạ tầng xử lý khác nhau; không `except Exception`.
+4. Log JSONL từng dòng giúp gỡ lỗi và tổng hợp mà không cần công cụ riêng.
+5. Wrap-up biến một lần dừng cụt thành một báo cáo, nhưng không được che việc nhiệm vụ chưa xong.
+6. **Test pass và `done` không chứng minh nhiệm vụ đúng.** Khi mục tiêu là "làm test pass", agent có thể tối ưu cho chính test (hardcode, trạng thái toàn cục) thay vì cho yêu cầu thật. Cần review độc lập, chạy test theo cách khác (từng test riêng, thứ tự khác), và đọc code (tuần 5).
+7. Lời dặn cấm một hành vi cụ thể chưa đủ; model có thể lách bằng hành vi khác chưa bị cấm.
+8. Thí nghiệm không kích hoạt được nhánh cần kiểm tra (C) vẫn là kết quả đáng ghi; phải thiết kế lại để ép nhánh đó (C2).
+
+### Chưa xử lý
+- Ngắt một lần gọi đang chạy dở khi hết giờ; phát hiện lặp dạng xen kẽ.
+- Phát hiện agent gian lận test (review độc lập, chạy test theo nhiều cách: tuần 5).
+- Nén lịch sử khi dài (ngày 13).
+- Cô lập tiến trình thật (ngày 44); log chưa lọc dữ liệu nhạy cảm.
+
+### Việc còn lại
+- [ ] Chạy `day12_extra.py` và điền các ô "bổ sung"
+- [ ] `pytest -q` toàn bộ (ngày 10, 11, 12)
+- [ ] Chạy lại `day11_run_command.py` đã sửa (A chỉ có quyền đọc) và điền bảng ngày 11
+- [ ] Điền ô còn trống của ngày 10
