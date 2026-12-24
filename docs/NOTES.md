@@ -672,3 +672,58 @@ _Không ghi trước._
 - [ ] `pytest -q` toàn bộ (ngày 10, 11, 12)
 - [ ] Chạy lại `day11_run_command.py` đã sửa (A chỉ có quyền đọc) và điền bảng ngày 11
 - [ ] Điền ô còn trống của ngày 10
+
+---
+
+## Ngày 13: Quản lý context
+
+**Sản phẩm:** `src/aieng/context.py` (`TokenEstimator`, `validate_history`, `split_head_units`, `shrink_text`, `compress_history`, `naive_truncate`), tham số `compress` của `run_agent` (status `context_overflow`), `tests/test_context.py`, `lessons/day13_context.py`.
+
+### Khái niệm
+- Ba giới hạn khác nhau: cửa sổ context của model; giới hạn tốc độ của nhà cung cấp; `token_budget` cộng dồn do mình đặt.
+- Chưa có bộ đếm chính xác: ước lượng theo ký tự, hiệu chỉnh bằng `tokens_in` thật, có biên an toàn; tỉ lệ phụ thuộc loại nội dung.
+- Đơn vị cắt là cặp `assistant(tool_calls)` + `tool`, không bao giờ cắt giữa.
+- Ba tầng nén: rút gọn kết quả dài → bỏ bước cũ thay bằng nhật ký do code sinh → (tùy chọn) tóm tắt do model viết.
+- Nhật ký ưu tiên giữ dòng lỗi; dòng thường cũ nhất bị lược trước. Mỗi mục đúng một dòng nên không giả mạo được định dạng.
+- Nhật ký do code sinh (chính xác); tóm tắt do model viết (có thể sai, gắn nhãn).
+- Nén đưa dữ liệu không tin cậy vào role `user`: giảm rủi ro bằng định dạng và cắt ngắn, không loại bỏ.
+- Nén nhiều lần phải gộp (một message nhật ký, cộng dồn dòng và số dòng đã lược); `target_ratio` nén xuống thấp hơn ngưỡng để không phải nén mỗi bước.
+- Chi phí nén không đơn điệu: một dòng nhật ký có thể lớn hơn bước ngắn mà nó thay.
+
+### Dự đoán (viết trước khi chạy)
+- ...
+
+### Kết quả
+- `pytest tests/test_context.py -q`: ... (kỳ vọng 26 passed); `pytest -q` toàn bộ: ...
+- Phần A (nén giả): trước ... → sau ... token; số bước bị bỏ ...; hợp lệ: ...
+- Phần B (hiệu chỉnh): ... ký tự/token, ... token cố định mỗi request; sai số trên JSON: ...%
+- Phần D (ngân sách ...; ước tính đầy đủ ... token):
+
+| Chiến lược | Ước tính | Thật | Lệch | Câu 1 (mã lỗi KHÓA-917) | Câu 2 (chi tiết DP-5521) |
+|---|---|---|---|---|---|
+| đầy đủ (không nén) | | | | | |
+| cắt thô | | | | | |
+| nén: nhật ký | | | | | |
+| nén: nhật ký + tóm tắt | | | | | |
+
+- Phần C (thang thử): mức đầu tiên lỗi ...; mã trạng thái ...; thông báo: ...; giới hạn thật là (cửa sổ context / tốc độ): ...; "nhớ mã" bắt đầu SAI từ mức: ...
+- Bản tóm tắt do model viết có giữ DP-5521 không, có bịa gì không: ...
+
+### Bài học
+1. Biết giới hạn thật của mình đến từ đâu (cửa sổ, tốc độ hay ngân sách) trước khi tối ưu.
+2. Cắt theo đơn vị nguyên khối; kiểm tra tính hợp lệ của lịch sử sau mỗi lần nén.
+3. Phần cần giữ phải được chọn bằng luật xác định (lỗi, nhiệm vụ gốc, các bước gần nhất), không để model tự chọn.
+4. Ghi nhớ chi tiết nằm xa hơn phần xem trước của nhật ký vẫn bị mất; nén luôn đánh đổi.
+5. Nén là cửa cho dữ liệu không tin cậy leo lên vai trò cao hơn; định dạng một dòng, đánh dấu "dữ liệu" là lớp giảm nhẹ.
+6. Đo ước tính so với số thật; sai số đổi theo loại nội dung.
+
+### Chưa xử lý
+- Chọn phần quan trọng theo ngữ nghĩa (chỉ có luật "lỗi"); chi tiết ở kết quả bình thường vẫn mất.
+- Tóm tắt do model viết có thể sai hoặc bịa; chưa có kiểm tra chéo với nhật ký.
+- Nén làm khó tái hiện lỗi từ log (log ghi trước hay sau nén?).
+- Bộ nhớ ngoài cho chi tiết bị lược (ngày 19: lưu ra file, đọc lại bằng tool).
+
+### Việc còn lại
+- [ ] Ghi dự đoán, chạy `day13_context.py`, điền các bảng
+- [ ] `pytest -q` toàn bộ (cả ngày 10, 11, 12 còn nợ)
+- [ ] Các nợ từ ngày 11 và 12 trong note ngày đó
