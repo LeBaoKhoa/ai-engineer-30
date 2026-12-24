@@ -7,6 +7,7 @@ from pathlib import Path
 import openai
 
 from aieng.llm import LLMCallError, chat_llm
+from aieng.context import ContextTooLargeError
 from aieng.tools import TOOLS, run_tool, assistant_message
 
 DEFAULT_SYSTEM = ("Bạn là trợ lý trả lời bằng tiếng Việt. Dùng tool khi cần dữ liệu "
@@ -83,7 +84,7 @@ def read_log(path):
 def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
               max_tokens=2000, token_budget=30000, temperature=0, log=print,
               registry=None, log_path=None, max_repeats=3, max_tool_errors=3,
-              max_seconds=None, wrap_up=False, clock=time.monotonic):
+              max_seconds=None, wrap_up=False, clock=time.monotonic, compress=None):
     """Vòng lặp agent. Status: done | max_steps | token_budget | timeout | loop |
     tool_errors | empty | truncated | error. Chỉ 'done' là thành công."""
     if max_repeats < 2:
@@ -107,6 +108,17 @@ def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
             if max_seconds is not None and clock() - started > max_seconds:
                 status, reason = "timeout", f"Quá {max_seconds}s"
                 break
+            if compress is not None:
+                try:
+                    compacted = compress(messages)
+                except ContextTooLargeError as e:
+                    status, reason = "context_overflow", str(e)[:300]
+                    break
+                if compacted is not messages:
+                    rl.emit("compress", step=step, messages_before=len(messages),
+                            messages_after=len(compacted))
+                    log(f"[nén ngữ cảnh] {len(messages)} → {len(compacted)} message")
+                    messages = compacted
             try:
                 r = chat_llm(messages, tools=tools, temperature=temperature,
                              max_tokens=max_tokens)
