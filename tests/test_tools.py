@@ -101,3 +101,13 @@ def test_lookup_price_wrong_type():
 def test_run_tool_custom_registry():
     assert run_tool("ping", "{}", {"ping": lambda: "pong"}) == "pong"
     assert run_tool("calculate", '{"expression":"1+1"}', {}).startswith("LỖI")
+
+def test_wrong_param_error_lists_accepted_names_without_internals():
+    out = run_tool("calculate", '{"expression": "1", "foo": 2}')
+    assert out.startswith("LỖI") and "expression" in out
+    assert "unexpected" not in out and "calculate()" not in out
+
+
+def test_internal_type_error_is_not_reported_as_param_error():
+    out = run_tool("boom", "{}", {"boom": lambda: 1 + "a"})
+    assert out.startswith("LỖI: TypeError") and "tham số sai" not in out

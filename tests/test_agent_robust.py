@@ -217,3 +217,65 @@ def test_wrap_up_failure_keeps_original_status():
 def test_max_repeats_must_be_at_least_two():
     with pytest.raises(ValueError):
         run([resp("x")], max_repeats=1)
+
+def test_llm_options_are_passed_to_chat_llm():
+    kwargs_log = []
+    res, _ = run([resp("ok")], kwargs_log=kwargs_log, llm_options={"max_delay": 90})
+    assert kwargs_log[0]["max_delay"] == 90 and res["status"] == "done"
+
+class FakeBadRequest(openai.BadRequestError):
+    def __init__(self, message, body=None):
+        Exception.__init__(self, message)
+        self.message, self.body, self.status_code = message, body, 400
+
+
+PARSE_ERR = ("Error code: 400 - Parsing failed. The model generated output that could not "
+             "be parsed. See 'failed_generation' for more details.")
+
+
+def test_generation_error_is_retried_with_nudge_and_higher_temperature():
+    err = FakeBadRequest(PARSE_ERR, body={"error": {"failed_generation": "<xấu>"}})
+    kwargs_log = []
+    res, seen = run([err, resp("xong")], kwargs_log=kwargs_log)
+    assert res["status"] == "done" and len(seen) == 2
+    assert "lỗi định dạng" in seen[1][-1]["content"]
+    assert kwargs_log[1]["temperature"] > kwargs_log[0]["temperature"]
+
+
+def test_generation_error_gives_up_and_logs_failed_generation(tmp_path):
+    err = FakeBadRequest(PARSE_ERR, body={"error": {"failed_generation": "<xấu>"}})
+    path = tmp_path / "run.jsonl"
+    res, seen = run([err], max_gen_retries=2, log_path=path)
+    assert res["status"] == "error" and len(seen) == 3
+    assert "failed_generation" in res["error"]
+    events = [e for e in read_log(path) if e["event"] == "generation_error"]
+    assert len(events) == 3 and events[0]["failed_generation"] == "<xấu>"
+
+
+def test_other_400_is_not_retried():
+    err = FakeBadRequest("Error code: 400 - The model does not exist.")
+    res, seen = run([err, resp("xong")])
+    assert res["status"] == "error" and len(seen) == 1
+
+
+def test_tool_call_validation_error_without_failed_generation_is_retried():
+    err = FakeBadRequest(
+        "Error code: 400 - Tool call validation failed: attempted to call tool "
+        "'read_file<|channel|>commentary' which was not in request.tools"
+    )
+    res, seen = run([err, resp("xong")])
+    assert res["status"] == "done" and len(seen) == 2
+
+def test_empty_answer_after_tool_is_retried_with_nudge(tmp_path):
+    path = tmp_path / "run.jsonl"
+    items = [call_resp(tc("1", "ping")), resp("", finish="stop"), resp("xong")]
+    res, seen = run(items, registry=PING, log_path=path)
+    assert res["status"] == "done" and res["steps"] == 3
+    assert seen[2][-1]["role"] == "user" and "chưa trả lời" in seen[2][-1]["content"]
+    assert seen[2][-2]["role"] == "tool"
+    assert "empty_output" in [e["event"] for e in read_log(path)]
+
+
+def test_empty_answer_gives_up_after_retries():
+    res, seen = run([resp("", finish="stop")], max_empty_retries=2, max_steps=10)
+    assert res["status"] == "empty" and len(seen) == 3

@@ -680,50 +680,60 @@ _Không ghi trước._
 **Sản phẩm:** `src/aieng/context.py` (`TokenEstimator`, `validate_history`, `split_head_units`, `shrink_text`, `compress_history`, `naive_truncate`), tham số `compress` của `run_agent` (status `context_overflow`), `tests/test_context.py`, `lessons/day13_context.py`.
 
 ### Khái niệm
-- Ba giới hạn khác nhau: cửa sổ context của model; giới hạn tốc độ của nhà cung cấp; `token_budget` cộng dồn do mình đặt.
-- Chưa có bộ đếm chính xác: ước lượng theo ký tự, hiệu chỉnh bằng `tokens_in` thật, có biên an toàn; tỉ lệ phụ thuộc loại nội dung.
-- Đơn vị cắt là cặp `assistant(tool_calls)` + `tool`, không bao giờ cắt giữa.
-- Ba tầng nén: rút gọn kết quả dài → bỏ bước cũ thay bằng nhật ký do code sinh → (tùy chọn) tóm tắt do model viết.
-- Nhật ký ưu tiên giữ dòng lỗi; dòng thường cũ nhất bị lược trước. Mỗi mục đúng một dòng nên không giả mạo được định dạng.
-- Nhật ký do code sinh (chính xác); tóm tắt do model viết (có thể sai, gắn nhãn).
-- Nén đưa dữ liệu không tin cậy vào role `user`: giảm rủi ro bằng định dạng và cắt ngắn, không loại bỏ.
-- Nén nhiều lần phải gộp (một message nhật ký, cộng dồn dòng và số dòng đã lược); `target_ratio` nén xuống thấp hơn ngưỡng để không phải nén mỗi bước.
-- Chi phí nén không đơn điệu: một dòng nhật ký có thể lớn hơn bước ngắn mà nó thay.
+- Ba giới hạn khác nhau: cửa sổ context; giới hạn tốc độ của nhà cung cấp; `token_budget` cộng dồn do mình đặt.
+- Ước lượng token theo ký tự, hiệu chỉnh bằng `tokens_in` thật; tỉ lệ phụ thuộc loại nội dung.
+- Đơn vị cắt là cặp `assistant(tool_calls)` + `tool`.
+- Ba tầng nén: rút gọn kết quả dài, bỏ bước cũ thay bằng nhật ký do code sinh, (tùy chọn) tóm tắt do model viết.
+- Nhật ký ưu tiên giữ dòng lỗi; mỗi mục đúng một dòng nên không giả mạo được định dạng.
+- Nén nhiều lần phải gộp; `target_ratio` nén xuống thấp hơn ngưỡng.
+- Chi phí nén không đơn điệu (một dòng nhật ký có thể lớn hơn bước ngắn nó thay).
 
 ### Dự đoán (viết trước khi chạy)
-- ...
+_Không ghi trước._
 
 ### Kết quả
-- `pytest tests/test_context.py -q`: ... (kỳ vọng 26 passed); `pytest -q` toàn bộ: ...
-- Phần A (nén giả): trước ... → sau ... token; số bước bị bỏ ...; hợp lệ: ...
-- Phần B (hiệu chỉnh): ... ký tự/token, ... token cố định mỗi request; sai số trên JSON: ...%
-- Phần D (ngân sách ...; ước tính đầy đủ ... token):
+- `pytest tests/test_context.py -q`: _điền sau_ (kỳ vọng 27 passed sau khi thêm test mới).
+- Phần A: ước tính 3798 token, ngân sách 1899, sau nén 1735 (đã nhân biên an toàn); 50 → 15 message; bỏ 18 bước; nhật ký 7 dòng, lược 11 dòng; hợp lệ. Dòng `[LỖI]` được giữ.
+- Phần B (hiệu chỉnh): 300 ký tự → 153 token (1.96 ký tự/token), 3000 → 887 (3.38), 9000 → 2523 (3.57); fit 3.67 ký tự/token, 67 token cố định mỗi request. Trên JSON (5787 ký tự): ước 1648, thật 2831, **lệch -42%**.
+- Phần D (ngân sách 1604; ước tính đầy đủ 3208):
 
 | Chiến lược | Ước tính | Thật | Lệch | Câu 1 (mã lỗi KHÓA-917) | Câu 2 (chi tiết DP-5521) |
 |---|---|---|---|---|---|
-| đầy đủ (không nén) | | | | | |
-| cắt thô | | | | | |
-| nén: nhật ký | | | | | |
-| nén: nhật ký + tóm tắt | | | | | |
+| đầy đủ (không nén) | 3228 | 3448 | -6% | ĐÚNG | ĐÚNG |
+| cắt thô (bỏ 15 bước) | 1330 | 1409 | -6% | SAI (`ERR_ORDER_NOT_FOUND`) | SAI (`KD-01`) |
+| nén: nhật ký (bỏ 18) | 1296 | 1441 | -10% | ĐÚNG | SAI (`DP`) |
+| nén: nhật ký + tóm tắt (không dùng) | 1164 | 1302 | -11% | ĐÚNG | SAI (`KP-001`) |
 
-- Phần C (thang thử): mức đầu tiên lỗi ...; mã trạng thái ...; thông báo: ...; giới hạn thật là (cửa sổ context / tốc độ): ...; "nhớ mã" bắt đầu SAI từ mức: ...
-- Bản tóm tắt do model viết có giữ DP-5521 không, có bịa gì không: ...
+- Phần C (thang thử): mức ~2000 chạy được (thật 2111 token, 17.9s gồm 17s chờ 429, finish=stop, nhớ mã ĐÚNG); mức ~6000 dừng với `LLMCallError`: server yêu cầu chờ 43s, lớn hơn `max_delay` 30s nên không đợi. **Chưa chạm cửa sổ context.** Giới hạn gặp trước là tốc độ (loại giới hạn cụ thể: chưa xác nhận, cần in `e.last_error`).
+- Gần như mọi lệnh gọi ở phần D đều bị 429 (chờ 1 đến 27s).
+
+### Nhận xét
+- Cắt thô làm model bịa mã nghe hợp lý một cách tự tin. Lưu ý điều kiện: câu hỏi yêu cầu "chỉ trả lời bằng mã", không cho phép trả lời "không biết"; chưa thử bỏ ràng buộc đó.
+- Nhật ký giữ được lỗi, mất chi tiết nằm sau phần xem trước (đúng giả thuyết).
+- Bộ tóm tắt trả về rỗng, nguyên nhân chưa biết (giả thuyết: suy luận dùng hết `max_tokens`). Lỗi thiết kế được phát hiện: chỗ dành sẵn cho tóm tắt vẫn bị tính khi tóm tắt không có, nên nhật ký bị lược thêm một dòng (11 → 12) mà không đổi lại được gì. Đã sửa (nén lại không có summarizer).
+- Ước lượng token chỉ đáng tin với văn xuôi (sai 6 đến 11% với tool call, 42% với JSON). Cách chắc hơn: dùng `tokens_in` thật của lượt trước để quyết định khi nào nén.
 
 ### Bài học
-1. Biết giới hạn thật của mình đến từ đâu (cửa sổ, tốc độ hay ngân sách) trước khi tối ưu.
+1. Biết giới hạn thật của mình đến từ đâu (cửa sổ, tốc độ hay ngân sách) trước khi tối ưu; ở đây là tốc độ.
 2. Cắt theo đơn vị nguyên khối; kiểm tra tính hợp lệ của lịch sử sau mỗi lần nén.
-3. Phần cần giữ phải được chọn bằng luật xác định (lỗi, nhiệm vụ gốc, các bước gần nhất), không để model tự chọn.
-4. Ghi nhớ chi tiết nằm xa hơn phần xem trước của nhật ký vẫn bị mất; nén luôn đánh đổi.
-5. Nén là cửa cho dữ liệu không tin cậy leo lên vai trò cao hơn; định dạng một dòng, đánh dấu "dữ liệu" là lớp giảm nhẹ.
-6. Đo ước tính so với số thật; sai số đổi theo loại nội dung.
+3. Phần cần giữ phải được chọn bằng luật xác định (lỗi, nhiệm vụ gốc, các bước gần nhất), không để model chọn.
+4. Chi tiết nằm xa hơn phần xem trước của nhật ký vẫn mất; nén luôn đánh đổi.
+5. Mất thông tin âm thầm khiến model bịa thay vì thừa nhận không biết.
+6. Nén là cửa cho dữ liệu không tin cậy leo lên vai trò cao hơn; định dạng một dòng và nhãn "dữ liệu" chỉ là lớp giảm nhẹ.
+7. Chức năng tùy chọn thất bại phải trả hệ thống về trạng thái như khi không có nó (không giữ lại chi phí đã dành).
 
-### Chưa xử lý
-- Chọn phần quan trọng theo ngữ nghĩa (chỉ có luật "lỗi"); chi tiết ở kết quả bình thường vẫn mất.
-- Tóm tắt do model viết có thể sai hoặc bịa; chưa có kiểm tra chéo với nhật ký.
-- Nén làm khó tái hiện lỗi từ log (log ghi trước hay sau nén?).
-- Bộ nhớ ngoài cho chi tiết bị lược (ngày 19: lưu ra file, đọc lại bằng tool).
+### Chưa xử lý / chưa kiểm chứng
+- Tràn cửa sổ context thật chưa được thử (bị 429 chặn trước).
+- Chọn phần quan trọng theo ngữ nghĩa; tóm tắt do model viết (chưa lần nào thành công trên API); kiểm tra chéo tóm tắt với nhật ký.
+- Dùng `tokens_in` thật để kích hoạt nén.
+- Bộ nhớ ngoài cho chi tiết bị lược (ngày 19).
 
-### Việc còn lại
-- [ ] Ghi dự đoán, chạy `day13_context.py`, điền các bảng
-- [ ] `pytest -q` toàn bộ (cả ngày 10, 11, 12 còn nợ)
-- [ ] Các nợ từ ngày 11 và 12 trong note ngày đó
+---
+
+## Ngày 14 — Buổi 1: chốt ngày 14
+
+- Làm gì: bộ chấm (test ẩn) + agent sửa bug 3 lỗi; sửa 3 vấn đề: lỗi 400 khi sinh tool call, đầu ra rỗng, thông báo lỗi tham số
+- Kết quả: 2/3 success (khoảng tin cậy 95%: 21% đến 94%); 0/3 báo done mà chấm sai; bước trung bình 14.7; token vào trung bình 26220
+- Bước gây lỗi: lần 2, bước 11 (viết lại textutil.py 2483 byte, không chạy lại test, pricing.py không bao giờ được sửa), bước 12-15 lặp tham số bịa rồi hết 15 bước
+- Quan sát: 3/15 bước bị lãng phí giống hệt mỗi lần (tham số bịa x2, rỗng x1); 4 lỗi sinh tool call và 3 lần rỗng đều hồi phục sau 1 lần thử lại; failed_generation mẫu duy nhất: tên tool bị dính "<|channel|>commentary"
+- Bài học: ba lần chạy cùng đầu vào chỉ tách ra ở lúc ghi file; thông báo lỗi nêu tham số hợp lệ có ích nhưng chưa đủ giữ model khỏi lặp lại; max_steps=15 đang chặt

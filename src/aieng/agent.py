@@ -9,6 +9,7 @@ import openai
 from aieng.llm import LLMCallError, chat_llm
 from aieng.context import ContextTooLargeError
 from aieng.tools import TOOLS, run_tool, assistant_message
+from aieng.structured import failed_generation
 
 DEFAULT_SYSTEM = ("Bạn là trợ lý trả lời bằng tiếng Việt. Dùng tool khi cần dữ liệu "
                   "hoặc phép tính chính xác. Khi đã đủ thông tin thì trả lời người "
@@ -17,6 +18,10 @@ DEFAULT_SYSTEM = ("Bạn là trợ lý trả lời bằng tiếng Việt. Dùng 
 WRAP_UP_PROMPT = ("Bạn phải dừng tại đây (lý do: {reason}). Không gọi thêm tool. "
                   "Hãy báo cáo ngắn gọn bằng tiếng Việt: đã làm được gì, còn dang dở gì, "
                   "và nói rõ rằng nhiệm vụ CHƯA hoàn thành.")
+GEN_RETRY_NUDGE = ("[hệ thống] Lần gọi tool trước bị lỗi định dạng và không phân tích được. "
+                   "Hãy gọi lại đúng định dạng, chỉ dùng đúng các tham số đã khai báo cho tool.")
+EMPTY_NUDGE = ("[hệ thống] Bạn chưa trả lời. Hãy tiếp tục nhiệm vụ: gọi tool cần thiết, "
+               "hoặc nếu đã xong thì trả lời người dùng.")
 WRAP_UP_STATUSES = ("max_steps", "loop", "tool_errors")
 
 
@@ -39,6 +44,22 @@ def _signature(tc):
         args = str(tc.function.arguments)
     return f"{tc.function.name}:{args}"
 
+
+def _is_generation_error(e):
+    """Lỗi 400 do model sinh ra tool call hoặc JSON mà server không phân tích được."""
+    text = str(e).lower()
+    return ("parsing failed" in text
+            or "tool call validation failed" in text
+            or "failed_generation" in text
+            or bool(failed_generation(e)))
+
+def _dump_message(m):
+    """Dạng văn bản của message thô từ model, để chẩn đoán đầu ra rỗng."""
+    try:
+        d = m.model_dump()
+    except AttributeError:
+        d = {"repr": repr(m)}
+    return _clip(json.dumps(d, ensure_ascii=False, default=str), 800)
 
 class RunLog:
     """Ghi sự kiện ra file JSONL: mỗi dòng một sự kiện, ghi ngay (append)."""
@@ -84,9 +105,10 @@ def read_log(path):
 def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
               max_tokens=2000, token_budget=30000, temperature=0, log=print,
               registry=None, log_path=None, max_repeats=3, max_tool_errors=3,
-              max_seconds=None, wrap_up=False, clock=time.monotonic, compress=None):
+              max_seconds=None, wrap_up=False, clock=time.monotonic, compress=None,
+              llm_options=None, max_gen_retries=2, max_empty_retries=2):
     """Vòng lặp agent. Status: done | max_steps | token_budget | timeout | loop |
-    tool_errors | empty | truncated | error. Chỉ 'done' là thành công."""
+    tool_errors | empty | truncated | context_overflow | error. Chỉ 'done' là thành công."""
     if max_repeats < 2:
         raise ValueError("max_repeats phải từ 2 trở lên.")
 
@@ -97,6 +119,7 @@ def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
     trace, total_in, total_out = [], 0, 0
     status, answer, reason, error = "max_steps", "", "", None
     prev_key, streak, error_streak, wrapped = None, 0, 0, False
+    empty_streak = 0
     steps_taken = 0
     started = clock()
 
@@ -119,13 +142,36 @@ def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
                             messages_after=len(compacted))
                     log(f"[nén ngữ cảnh] {len(messages)} → {len(compacted)} message")
                     messages = compacted
-            try:
-                r = chat_llm(messages, tools=tools, temperature=temperature,
-                             max_tokens=max_tokens)
-            except (LLMCallError, openai.APIError) as e:
-                status = "error"
-                error = f"{type(e).__name__}: {str(e)[:300]}"
-                reason = error
+
+            r = None
+            for attempt in range(max_gen_retries + 1):
+                try:
+                    r = chat_llm(messages, tools=tools,
+                                 temperature=min(1.0, temperature + 0.3 * attempt),
+                                 max_tokens=max_tokens, **(llm_options or {}))
+                    break
+                except openai.BadRequestError as e:
+                    if _is_generation_error(e):
+                        fg = _clip(failed_generation(e), 500)
+                        rl.emit("generation_error", step=step, attempt=attempt + 1,
+                                error=str(e)[:200], failed_generation=fg)
+                        log(f"[lỗi sinh tool call, lần {attempt + 1}] "
+                            f"{_short(fg, 150) or str(e)[:150]}")
+                        if attempt < max_gen_retries:
+                            messages.append({"role": "user", "content": GEN_RETRY_NUDGE})
+                            continue
+                        error = (f"BadRequestError: không phân tích được đầu ra của model sau "
+                                 f"{attempt + 1} lần. failed_generation={_short(fg, 200)}")
+                    else:
+                        error = f"{type(e).__name__}: {str(e)[:300]}"
+                    status, reason = "error", error
+                    break
+                except (LLMCallError, openai.APIError) as e:
+                    status = "error"
+                    error = f"{type(e).__name__}: {str(e)[:300]}"
+                    reason = error
+                    break
+            if r is None:
                 break
 
             total_in += r["tokens_in"]
@@ -146,10 +192,18 @@ def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
                 if r["finish_reason"] == "length":
                     status, reason = "truncated", "Câu trả lời bị cắt (finish_reason=length)"
                 elif not answer.strip():
+                    rl.emit("empty_output", step=step, finish=r["finish_reason"],
+                            tokens_out=r["tokens_out"], message=_dump_message(r["message"]))
+                    empty_streak += 1
+                    if empty_streak <= max_empty_retries and step < max_steps:
+                        log(f"[đầu ra rỗng, nhắc lại lần {empty_streak}]")
+                        messages.append({"role": "user", "content": EMPTY_NUDGE})
+                        continue
                     status, reason = "empty", "Model trả lời rỗng"
                 else:
                     status = "done"
                 break
+            empty_streak = 0
 
             if total_in + total_out > token_budget:      # dừng 2: hết ngân sách token
                 status = "token_budget"
@@ -195,7 +249,8 @@ def run_agent(question, system=DEFAULT_SYSTEM, tools=TOOLS, max_steps=8,
                              "content": WRAP_UP_PROMPT.format(reason=reason)})
             try:
                 w = chat_llm(messages, tools=tools, tool_choice="none",
-                             temperature=temperature, max_tokens=max_tokens)
+                             temperature=temperature, max_tokens=max_tokens,
+                             **(llm_options or {}))
                 total_in += w["tokens_in"]
                 total_out += w["tokens_out"]
                 answer = w["text"]

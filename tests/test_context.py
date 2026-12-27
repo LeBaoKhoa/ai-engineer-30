@@ -324,3 +324,11 @@ def test_agent_context_overflow_status():
         res = agent.run_agent("q", log=lambda s: None, compress=boom)
     assert res["status"] == "context_overflow" and res["steps"] == 0 and calls == []
     assert "quá lớn" in res["reason"]
+
+
+def test_failed_summarizer_does_not_waste_reserved_space():
+    base, rep_base = compress(history(40), 1500, keep_last=3, ledger_max_chars=600)
+    out, rep = compress(history(40), 1500, keep_last=3, ledger_max_chars=600,
+                        summarizer=lambda previous, material: None, summary_max_chars=500)
+    assert out == base and rep["dropped_units"] == rep_base["dropped_units"]
+    assert rep["summarizer_failed"] is True

@@ -1,4 +1,5 @@
 import ast
+import inspect
 import json
 import operator
 from datetime import datetime, timedelta, timezone
@@ -136,6 +137,13 @@ REGISTRY = {"get_current_time": get_current_time, "calculate": calculate,
             "lookup_price": lookup_price}
 
 
+def _signature_of(fn):
+    try:
+        return inspect.signature(fn)
+    except (TypeError, ValueError):
+        return None
+
+
 def run_tool(name, arguments_json, registry=None):
     """Chạy tool theo yêu cầu của model. Luôn trả về chuỗi; lỗi trả về dạng 'LỖI: ...'."""
     fn = (registry if registry is not None else REGISTRY).get(name)
@@ -147,13 +155,20 @@ def run_tool(name, arguments_json, registry=None):
         return f"LỖI: tham số không phải JSON hợp lệ ({e})."
     if not isinstance(args, dict):
         return "LỖI: tham số phải là một đối tượng JSON."
+
+    sig = _signature_of(fn)
+    if sig is not None:
+        try:
+            sig.bind(**args)
+        except TypeError:
+            names = ", ".join(sig.parameters) or "(không có tham số)"
+            return f"LỖI: tham số sai tên hoặc thiếu. Tool '{name}' nhận: {names}."
+
     try:
         return str(fn(**args))
-    except TypeError as e:
-        return f"LỖI: tham số sai tên hoặc thiếu ({e})."
     except ToolError as e:
         return f"LỖI: {e}"
-    except Exception as e:  # ví dụ chia cho 0
+    except Exception as e:  # ví dụ chia cho 0, hoặc lỗi bên trong tool
         return f"LỖI: {type(e).__name__}: {e}"
 
 

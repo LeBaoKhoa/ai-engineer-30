@@ -333,6 +333,22 @@ def compress_history(messages, budget_tokens, estimator=None, tools=None, keep_l
                 if s and str(s).strip():
                     model_text = _oneline(s, summary_max_chars)
                     report["used_summarizer"] = True
+                else:
+                    out, rep2 = compress_history(
+                        messages, budget_tokens, estimator=est, tools=tools,
+                        keep_last=keep_last,
+                        tool_result_limit=tool_result_limit,
+                        recent_result_limit=recent_result_limit,
+                        ledger_preview=ledger_preview,
+                        ledger_max_chars=ledger_max_chars,
+                        safety=safety,
+                        target_ratio=target_ratio,
+                        summarizer=None,
+                        summary_max_chars=summary_max_chars,
+                        summarizer_input_chars=summarizer_input_chars,
+                    )
+                    rep2["summarizer_failed"] = True
+                    return out, rep2
             msg = make_summary_message(lines, old_dropped + cap_dropped, model_text)
             candidate = plain_head + [msg] + flat(shrunk_middle[chosen:]) + flat(recent)
             report.update(dropped_units=chosen, ledger_lines=len(lines),
@@ -341,6 +357,24 @@ def compress_history(messages, budget_tokens, estimator=None, tools=None, keep_l
             return done(candidate)
 
     # Giai đoạn 3: bỏ hết phần giữa vẫn chưa đủ, rút gọn cả các bước gần nhất
+    if middle and summarizer is not None:
+        out, rep2 = compress_history(
+            messages, budget_tokens,
+            estimator=est,
+            tools=tools,
+            keep_last=keep_last,
+            tool_result_limit=tool_result_limit,
+            recent_result_limit=recent_result_limit,
+            ledger_preview=ledger_preview,
+            ledger_max_chars=ledger_max_chars,
+            safety=safety,
+            target_ratio=target_ratio,
+            summarizer=None,
+            summary_max_chars=summary_max_chars,
+            summarizer_input_chars=summarizer_input_chars,
+        )
+        rep2["summarizer_failed"] = True
+        return out, rep2
     report["stages"].append("shrink_recent")
     recent_small, n3 = [], 0
     for u in recent:

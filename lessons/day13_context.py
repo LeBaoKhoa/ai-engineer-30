@@ -122,6 +122,8 @@ def llm_summarizer(previous, material):
     try:
         r = chat_llm([{"role": "system", "content": system}, {"role": "user", "content": user}],
                      temperature=0, max_tokens=1500)
+        if not (r["text"] or "").strip():
+            print(f"  summarizer trả về rỗng (finish_reason={r['finish_reason']}, token ra={r['tokens_out']})")
     except (openai.APIError, LLMCallError) as e:
         print("  summarizer lỗi:", type(e).__name__)
         return None
