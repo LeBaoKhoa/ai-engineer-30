@@ -747,3 +747,4 @@ _Không ghi trước._
 - Cơ chế: lỗi tool v0 2.0, v1 0.5, v2 0.5 nhưng lỗi sinh 0, 1.0, 2.5 (tổng lãng phí 3.5, 2.5, 3.0); v2 chạy pytest trước 2/2, trả lời tiếng Việt 2/2, 0 rỗng; dòng đổi 27, 10, 49 (v2#1: 87 dòng)
 - Chọn tạm: v2 (vì quy trình và ngôn ngữ, không vì số liệu); prompt không dập được thói bịa tham số (nó chuyển từ lỗi tool sang lỗi sinh) và không ép được "sửa gọn"
 - Bài học: đo theo bước và lỗi khi tỉ lệ đã chạm trần; 6-10 bước đầu toàn việc xác định (chuyển cho code); script batch phải tự dừng khi gặp 429 và không tính lỗi hạ tầng vào tỉ lệ
+- Kiểm tra test (2027-01-01): `pytest -q` → **215 passed, 1 skipped** (14.77s); `pytest tests/test_bugfix.py tests/test_llm.py -q` → **23 passed** (1.44s, trong đó `test_bugfix.py`: 11 passed)
