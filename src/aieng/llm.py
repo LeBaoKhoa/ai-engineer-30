@@ -81,7 +81,8 @@ def create_with_retry(max_attempts=5, base_delay=1.0, max_delay=30.0, **kwargs):
                 wait = cap / 2 + random.uniform(0, cap / 2)  # backoff + jitter
             elif wait > max_delay:
                 raise LLMCallError(
-                    f"Server yêu cầu chờ {wait:.0f}s (lớn hơn {max_delay:.0f}s), không đợi.",
+                    f"Server yêu cầu chờ {wait:.0f}s (lớn hơn {max_delay:.0f}s), không đợi. "
+                    f"Thông báo gốc: {str(e)[:200]}",
                     attempt, e,
                 ) from e
 
